@@ -123,19 +123,18 @@ async function confirmarPaypal(){
     }
 }
 
-// Para abrir el ticket directo en el canal, cambiar por una invitación creada en ese canal.
-const DISCORD_TICKET = 'https://discord.gg/ee9wczxFyJ'
-
 function botonDiscord(pedido){
-    const a = document.createElement('a')
-    a.className = 'boton'
-    a.href = DISCORD_TICKET
-    a.target = '_blank'
-    a.rel = 'noopener noreferrer'
-    a.textContent = 'Arreglar por Discord'
-    a.onclick = () => avisar(`En Discord, abrí un ticket y mencioná el pedido ${pedido.id}.`)
-    return a
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = 'Arreglar por Discord'
+    b.onclick = () => {
+        $('ticketPedido').textContent = `Mencioná que es por el pedido ${pedido.id}.`
+        $('ventanaDiscord').showModal()
+    }
+    return b
 }
+$('cerrarDiscord').onclick = () => $('ventanaDiscord').close()
+$('irDiscord').onclick = () => $('ventanaDiscord').close()
 
 function pintarPedidos(){
     lista('listaPedidos', pedidosActuales.map(p => {
