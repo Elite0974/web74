@@ -57,7 +57,7 @@
   .monedas { text-align:center; margin-bottom:14px; }
   .monedas .activa { border-color:var(--gold); color:var(--gold); }
   .lista .boton { margin-top:10px; text-decoration:none; }
-  .ventana { max-width:420px; width:calc(100% - 32px); padding:24px; border:1px solid #34343d; border-radius:14px; background:var(--card); color:var(--text); text-align:center; }
+  .ventana { margin:auto; max-width:420px; width:calc(100% - 32px); padding:24px; border:1px solid #34343d; border-radius:14px; background:var(--card); color:var(--text); text-align:center; }
   .ventana::backdrop { background:rgba(0,0,0,.7); }
   .ventana h2 { margin-top:0; }
   .ventana .principal { background:var(--gold); border-color:var(--gold); color:#1b1204; font-weight:700; text-decoration:none; margin-right:8px; }
