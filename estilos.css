@@ -54,3 +54,5 @@
   .tarjetas button { margin-top:14px; }
   .nota { color:var(--muted); margin-top:14px; }
   #irCuenta { text-align:right; }
+  .monedas { text-align:center; margin-bottom:14px; }
+  .monedas .activa { border-color:var(--gold); color:var(--gold); }

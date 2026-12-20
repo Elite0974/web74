@@ -10,6 +10,7 @@ let sesion = null
 let perfil = null
 let primeraCompra = true
 let registrando = false
+let pedidosActuales = []
 
 function avisar(texto, error = false){
     $('aviso').textContent = texto
@@ -68,17 +69,36 @@ function calcular(){
     const l = Math.min(10, Math.max(0, Math.trunc(Number($('cantLaunchers').value) || 0)))
     const i = Math.min(30, Math.max(0, Math.trunc(Number($('cantInstancias').value) || 0)))
     const gratis = primeraCompra && l >= 1 ? 1 : 0
-    $('total').textContent = `US$ ${l * 10 + (Math.max(i, gratis) - gratis) * 5}`
+    $('total').textContent = Moneda.formato(l * Moneda.precio('launcher') + (Math.max(i, gratis) - gratis) * Moneda.precio('instancia'))
     return { l, i }
 }
 
-function botonPagar(){
+function botonPagar(pedido){
     const b = document.createElement('button')
     b.type = 'button'
-    b.textContent = 'Pagar con Mercado Pago'
-    b.onclick = () => avisar('El pago en línea todavía no está activo. Escribinos por Discord para coordinarlo.')
+    b.textContent = pedido.total_ars ? `Pagar $ ${pedido.total_ars.toLocaleString('es-AR')} ARS con Mercado Pago` : 'Pagar con Mercado Pago'
+    b.onclick = () => accion(b, async () => {
+        const sinPagos = 'El pago en línea todavía no está activo. Escribinos por Discord para coordinarlo.'
+        let res
+        try { res = await api('/functions/v1/crear-pago', { metodo: 'POST', cuerpo: { pedido: pedido.id } }) }
+        catch(e){ throw new Error(e instanceof TypeError || /not found|configurad/i.test(e.message) ? sinPagos : e.message) }
+        const destino = new URL(res.url)
+        if(destino.protocol !== 'https:' || !/(^|\.)mercadopago\.com(\.ar)?$/.test(destino.hostname)) throw new Error(sinPagos)
+        location.assign(destino.href)
+    })
     return b
 }
+
+function pintarPedidos(){
+    lista('listaPedidos', pedidosActuales.map(p => {
+        const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000
+        const li = item(`Pedido ${p.id} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
+            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}`)
+        if(p.status === 'pendiente') li.append(botonPagar(p))
+        return li
+    }), 'Todavía no hiciste pedidos.')
+}
+Moneda.alCambiar(() => { pintarPedidos(); calcular() })
 
 async function cargarPanel(){
     const [perfiles, pedidos, launchers] = await Promise.all([
@@ -100,12 +120,8 @@ async function cargarPanel(){
         item(l.name, l.instances.length ? l.instances.map(i => `${i.name} (${i.version})`).join(' · ') : 'Sin instancias todavía')
     ), 'Todavía no tenés launchers entregados.')
 
-    lista('listaPedidos', pedidos.map(p => {
-        const li = item(`Pedido ${p.id} — US$ ${p.total_usd} — ${p.status}`,
-            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}`)
-        if(p.status === 'pendiente') li.append(botonPagar())
-        return li
-    }), 'Todavía no hiciste pedidos.')
+    pedidosActuales = pedidos
+    pintarPedidos()
     calcular()
 }
 

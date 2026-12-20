@@ -53,13 +53,15 @@
 
     <h2>Nuevo pedido</h2>
     <section class="caja">
-      <p class="precios">Launcher: <strong>US$ 10</strong> · Instancia: <strong>US$ 5</strong></p>
+      <div class="monedas"><button type="button" data-moneda="ARS">Pesos</button> <button type="button" data-moneda="USD">Dólares</button></div>
+      <p class="precios">Launcher: <strong data-precio="launcher">US$ 10</strong> · Instancia: <strong data-precio="instancia">US$ 5</strong></p>
       <p id="regalo" class="regalo" hidden>Primera compra: con tu launcher, una instancia va gratis.</p>
       <div class="fila">
         <label>Launchers <input id="cantLaunchers" type="number" min="0" max="10" value="1"></label>
         <label>Instancias <input id="cantInstancias" type="number" min="0" max="30" value="1"></label>
       </div>
       <p class="total">Total estimado: <strong id="total">US$ 10</strong></p>
+      <p class="nota">El pago con Mercado Pago se cobra en pesos argentinos. Desde otro país, coordinalo por Discord.</p>
       <button type="button" class="btn" id="pedir">Registrar pedido</button>
     </section>
 
@@ -68,6 +70,7 @@
   </div>
 </main>
 <script src="js/config.js"></script>
+<script src="js/moneda.js"></script>
 <script src="js/cuenta.js"></script>
 </body>
 </html>
