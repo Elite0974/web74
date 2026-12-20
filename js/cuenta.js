@@ -123,12 +123,26 @@ async function confirmarPaypal(){
     }
 }
 
+// Para abrir el ticket directo en el canal, cambiar por una invitación creada en ese canal.
+const DISCORD_TICKET = 'https://discord.gg/ee9wczxFyJ'
+
+function botonDiscord(pedido){
+    const a = document.createElement('a')
+    a.className = 'boton'
+    a.href = DISCORD_TICKET
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+    a.textContent = 'Arreglar por Discord'
+    a.onclick = () => avisar(`En Discord, abrí un ticket y mencioná el pedido ${pedido.id}.`)
+    return a
+}
+
 function pintarPedidos(){
     lista('listaPedidos', pedidosActuales.map(p => {
         const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000
         const li = item(`Pedido ${p.id} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
             `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}`)
-        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p))
+        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p), ' ', botonDiscord(p))
         return li
     }), 'Todavía no hiciste pedidos.')
 }
