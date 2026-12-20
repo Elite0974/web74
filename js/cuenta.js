@@ -94,12 +94,41 @@ function botonPagar(pedido){
     return b
 }
 
+function botonPaypal(pedido){
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = `Pagar US$ ${pedido.total_usd} con PayPal`
+    b.onclick = () => accion(b, async () => {
+        avisar('Abriendo PayPal…')
+        const res = await api('/functions/v1/paypal', { metodo: 'POST', cuerpo: { pedido: pedido.id } })
+        const destino = new URL(res.url)
+        if(destino.protocol !== 'https:' || !/(^|\.)paypal\.com$/.test(destino.hostname)) throw new Error('PayPal devolvió un enlace no válido.')
+        location.assign(destino.href)
+    })
+    return b
+}
+
+/** PayPal vuelve con ?paypal=ok&token=...: recién ahí se cobra, desde el servidor. */
+async function confirmarPaypal(){
+    const datos = new URLSearchParams(location.search)
+    if(datos.get('paypal') !== 'ok' || !datos.get('token')) return
+    try {
+        avisar('Confirmando el pago con PayPal…')
+        const res = await api('/functions/v1/paypal', { metodo: 'POST', cuerpo: { capturar: datos.get('token') } })
+        history.replaceState(null, '', location.pathname)
+        await cargarPanel()
+        avisar(res.estado === 'pagado' ? '¡Pago recibido! Gracias por tu compra.' : 'PayPal está revisando el pago. Cuando se acredite, el pedido va a figurar como pagado.')
+    } catch(e){
+        avisar(`No se pudo confirmar el pago: ${e.message} Recargá la página para reintentar.`, true)
+    }
+}
+
 function pintarPedidos(){
     lista('listaPedidos', pedidosActuales.map(p => {
         const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000
         const li = item(`Pedido ${p.id} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
             `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}`)
-        if(p.status === 'pendiente') li.append(botonPagar(p))
+        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p))
         return li
     }), 'Todavía no hiciste pedidos.')
 }
@@ -133,7 +162,9 @@ async function cargarPanel(){
 async function mostrar(){
     $('acceso').hidden = !!sesion
     $('panel').hidden = !sesion
-    if(sesion) await cargarPanel()
+    if(!sesion) return
+    await cargarPanel()
+    await confirmarPaypal()
 }
 
 /** Ejecuta una acción evitando dobles clics y mostrando los errores. */
