@@ -82,7 +82,11 @@ function botonPagar(pedido){
         avisar('Abriendo Mercado Pago…')
         let res
         try { res = await api('/functions/v1/crear-pago', { metodo: 'POST', cuerpo: { pedido: pedido.id } }) }
-        catch(e){ throw new Error(e instanceof TypeError || /not found|configurad/i.test(e.message) ? sinPagos : e.message) }
+        catch(e){
+            if(e instanceof TypeError) throw new Error(`El navegador no pudo conectar con el servidor de pagos desde ${location.origin}. Probá sin bloqueador de anuncios o en otro navegador. (${e.message})`)
+            throw new Error(/not found|configurad/i.test(e.message) ? `${sinPagos} (${e.message})` : e.message)
+        }
+        if(!res?.url) throw new Error('Mercado Pago no devolvió el enlace de pago. Revisá el Access Token.')
         const destino = new URL(res.url)
         if(destino.protocol !== 'https:' || !/(^|\.)mercadopago\.com(\.ar)?$/.test(destino.hostname)) throw new Error(sinPagos)
         location.assign(destino.href)
