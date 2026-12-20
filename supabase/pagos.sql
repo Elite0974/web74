@@ -15,3 +15,7 @@ drop trigger if exists al_crear_pedido on public.orders;
 create trigger al_crear_pedido before insert on public.orders for each row execute function public.precio_en_pesos();
 
 update public.orders set total_ars = launchers * 15000 + (instances - free_instances) * 5000 where total_ars is null;
+
+-- Permisos de las funciones de pago (usan la clave interna de Supabase, nunca la del navegador).
+grant select on public.orders to service_role;
+grant update (status) on public.orders to service_role;

@@ -1,8 +1,8 @@
 // Crea el cobro en Mercado Pago para un pedido pendiente del usuario que inició sesión.
 // El monto sale de la base de datos: el navegador solo manda el número de pedido.
 // En Supabase: desactivar "Verify JWT" (la sesión se comprueba acá adentro).
-const ORIGEN = 'https://elite0974.github.io'
-const PAGINA = 'https://elite0974.github.io/web74/cuenta.html'
+const ORIGEN = 'https://web74.vercel.app'
+const PAGINA = 'https://web74.vercel.app/cuenta.html'
 const CORS = {
     'Access-Control-Allow-Origin': ORIGEN,
     'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
@@ -31,7 +31,11 @@ Deno.serve(async (req) => {
     const consulta = await fetch(
         `${URL_BASE}/rest/v1/orders?id=eq.${id}&user_id=eq.${usuario.id}&status=eq.pendiente&select=id,total_ars,launchers,instances`,
         { headers: { apikey: SERVICIO, Authorization: `Bearer ${SERVICIO}` } })
-    const [pedido] = consulta.ok ? await consulta.json() : []
+    if(!consulta.ok){
+        console.error('No se pudo leer el pedido', consulta.status, await consulta.text())
+        return responder(502, { message: `No se pudo leer el pedido en la base de datos (error ${consulta.status}).` })
+    }
+    const [pedido] = await consulta.json()
     if(!pedido || !(pedido.total_ars > 0)) return responder(404, { message: 'No encontramos ese pedido pendiente.' })
 
     const mp = await fetch('https://api.mercadopago.com/checkout/preferences', {
