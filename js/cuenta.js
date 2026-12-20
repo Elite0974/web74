@@ -79,6 +79,7 @@ function botonPagar(pedido){
     b.textContent = pedido.total_ars ? `Pagar $ ${pedido.total_ars.toLocaleString('es-AR')} ARS con Mercado Pago` : 'Pagar con Mercado Pago'
     b.onclick = () => accion(b, async () => {
         const sinPagos = 'El pago en línea todavía no está activo. Escribinos por Discord para coordinarlo.'
+        avisar('Abriendo Mercado Pago…')
         let res
         try { res = await api('/functions/v1/crear-pago', { metodo: 'POST', cuerpo: { pedido: pedido.id } }) }
         catch(e){ throw new Error(e instanceof TypeError || /not found|configurad/i.test(e.message) ? sinPagos : e.message) }
