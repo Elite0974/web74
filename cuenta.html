@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://*.supabase.co; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta — Launcher 74</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main>
+  <p class="volver"><a href="./">← Volver al inicio</a></p>
+  <h1>Mi cuenta</h1>
+  <p id="aviso" class="aviso" role="status" hidden></p>
+
+  <section id="acceso" class="caja angosta" hidden>
+    <div class="pestanas">
+      <button type="button" id="verEntrar" class="activa">Iniciar sesión</button>
+      <button type="button" id="verRegistro">Crear cuenta</button>
+    </div>
+    <form id="formAcceso" novalidate>
+      <label id="campoNombre" hidden>Nombre
+        <input id="nombre" maxlength="24" autocomplete="nickname">
+      </label>
+      <label>Correo <input id="correo" type="email" autocomplete="email" required></label>
+      <label>Contraseña <input id="clave" type="password" autocomplete="current-password" minlength="8" required></label>
+      <button class="btn" id="enviar">Iniciar sesión</button>
+    </form>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="caja perfil">
+      <img id="foto" src="img/logo.png" alt="Tu foto de perfil" width="96" height="96">
+      <div>
+        <label>Nombre <input id="miNombre" maxlength="24"></label>
+        <div class="fila">
+          <button type="button" id="guardarNombre">Guardar nombre</button>
+          <label class="boton">Cambiar foto <input id="archivo" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+          <button type="button" id="salir">Cerrar sesión</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="resumen">
+      <div class="caja"><strong id="totalLaunchers">0</strong><span>Launchers comprados</span></div>
+      <div class="caja"><strong id="totalInstancias">0</strong><span>Instancias compradas</span></div>
+    </div>
+
+    <h2>Tus launchers</h2>
+    <ul id="listaLaunchers" class="lista"></ul>
+
+    <h2>Nuevo pedido</h2>
+    <section class="caja">
+      <p class="precios">Launcher: <strong>US$ 10</strong> · Instancia: <strong>US$ 5</strong></p>
+      <p id="regalo" class="regalo" hidden>Primera compra: con tu launcher, una instancia va gratis.</p>
+      <div class="fila">
+        <label>Launchers <input id="cantLaunchers" type="number" min="0" max="10" value="1"></label>
+        <label>Instancias <input id="cantInstancias" type="number" min="0" max="30" value="1"></label>
+      </div>
+      <p class="total">Total estimado: <strong id="total">US$ 10</strong></p>
+      <button type="button" class="btn" id="pedir">Registrar pedido</button>
+    </section>
+
+    <h2>Tus pedidos</h2>
+    <ul id="listaPedidos" class="lista"></ul>
+  </div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/cuenta.js"></script>
+</body>
+</html>

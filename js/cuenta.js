@@ -1,0 +1,216 @@
+'use strict'
+// Todo lo que se muestra se escribe con textContent: nada de lo que cargue una persona se interpreta como HTML.
+// Las validaciones de acá son solo comodidad; las que protegen están en supabase/esquema.sql.
+if(window.top !== window.self){ document.documentElement.hidden = true; throw new Error('No se permite cargar en un marco.') }
+
+const { supabaseUrl: URL_BASE, supabaseKey: CLAVE } = window.CONFIG
+const NOMBRE_VALIDO = /^[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ _.-]{2,24}$/
+const $ = id => document.getElementById(id)
+let sesion = null
+let perfil = null
+let primeraCompra = true
+let registrando = false
+
+function avisar(texto, error = false){
+    $('aviso').textContent = texto
+    $('aviso').classList.toggle('error', error)
+    $('aviso').hidden = !texto
+}
+
+function guardarSesion(datos){
+    sesion = datos && datos.access_token
+        ? { access: datos.access_token, refresh: datos.refresh_token, vence: Date.now() + (datos.expires_in - 60) * 1000, id: datos.user.id }
+        : null
+    // sessionStorage: la sesión se borra al cerrar la pestaña.
+    if(sesion) sessionStorage.setItem('sesion74', JSON.stringify(sesion))
+    else sessionStorage.removeItem('sesion74')
+}
+
+async function api(ruta, { metodo = 'GET', cuerpo, tipo, cabeceras = {} } = {}){
+    if(sesion && Date.now() > sesion.vence && !ruta.startsWith('/auth/v1/token')){
+        try {
+            guardarSesion(await api('/auth/v1/token?grant_type=refresh_token', { metodo: 'POST', cuerpo: { refresh_token: sesion.refresh } }))
+        } catch(e){
+            guardarSesion(null)
+            mostrar()
+            throw new Error('Tu sesión venció. Volvé a iniciar sesión.')
+        }
+    }
+    const h = { apikey: CLAVE, ...cabeceras }
+    if(sesion) h.Authorization = `Bearer ${sesion.access}`
+    let body = cuerpo
+    if(cuerpo !== undefined){
+        h['Content-Type'] = tipo || 'application/json'
+        if(!tipo) body = JSON.stringify(cuerpo)
+    }
+    const res = await fetch(URL_BASE + ruta, { method: metodo, headers: h, body })
+    const texto = await res.text()
+    const datos = texto ? JSON.parse(texto) : null
+    if(!res.ok) throw new Error(datos?.msg || datos?.message || datos?.error_description || `Error ${res.status}`)
+    return datos
+}
+
+function item(titulo, detalle){
+    const li = document.createElement('li')
+    const b = document.createElement('strong')
+    const s = document.createElement('span')
+    b.textContent = titulo
+    s.textContent = detalle
+    li.append(b, s)
+    return li
+}
+
+function lista(id, elementos, vacio){
+    $(id).replaceChildren(...(elementos.length ? elementos : [item(vacio, '')]))
+}
+
+function calcular(){
+    const l = Math.min(10, Math.max(0, Math.trunc(Number($('cantLaunchers').value) || 0)))
+    const i = Math.min(30, Math.max(0, Math.trunc(Number($('cantInstancias').value) || 0)))
+    const gratis = primeraCompra && l >= 1 ? 1 : 0
+    $('total').textContent = `US$ ${l * 10 + (Math.max(i, gratis) - gratis) * 5}`
+    return { l, i }
+}
+
+function botonPagar(){
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = 'Pagar con Mercado Pago'
+    b.onclick = () => avisar('El pago en línea todavía no está activo. Escribinos por Discord para coordinarlo.')
+    return b
+}
+
+async function cargarPanel(){
+    const [perfiles, pedidos, launchers] = await Promise.all([
+        api('/rest/v1/profiles?select=display_name,has_avatar'),
+        api('/rest/v1/orders?select=*&order=created_at.desc'),
+        api('/rest/v1/launchers?select=name,instances(name,version)&order=created_at')
+    ])
+    perfil = perfiles[0]
+    $('miNombre').value = perfil?.display_name ?? ''
+    $('foto').src = perfil?.has_avatar ? `${URL_BASE}/storage/v1/object/public/avatars/${sesion.id}/avatar?v=${Date.now()}` : 'img/logo.png'
+
+    const pagados = pedidos.filter(p => p.status === 'pagado')
+    primeraCompra = pagados.length === 0
+    $('totalLaunchers').textContent = pagados.reduce((n, p) => n + p.launchers, 0)
+    $('totalInstancias').textContent = pagados.reduce((n, p) => n + p.instances, 0)
+    $('regalo').hidden = !primeraCompra
+
+    lista('listaLaunchers', launchers.map(l =>
+        item(l.name, l.instances.length ? l.instances.map(i => `${i.name} (${i.version})`).join(' · ') : 'Sin instancias todavía')
+    ), 'Todavía no tenés launchers entregados.')
+
+    lista('listaPedidos', pedidos.map(p => {
+        const li = item(`Pedido ${p.id} — US$ ${p.total_usd} — ${p.status}`,
+            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}`)
+        if(p.status === 'pendiente') li.append(botonPagar())
+        return li
+    }), 'Todavía no hiciste pedidos.')
+    calcular()
+}
+
+async function mostrar(){
+    $('acceso').hidden = !!sesion
+    $('panel').hidden = !sesion
+    if(sesion) await cargarPanel()
+}
+
+/** Ejecuta una acción evitando dobles clics y mostrando los errores. */
+async function accion(boton, tarea){
+    boton.disabled = true
+    avisar('')
+    try { await tarea() }
+    catch(e){ avisar(e.message, true) }
+    finally { boton.disabled = false }
+}
+
+function pestana(registro){
+    registrando = registro
+    $('campoNombre').hidden = !registro
+    $('enviar').textContent = registro ? 'Crear cuenta' : 'Iniciar sesión'
+    $('clave').autocomplete = registro ? 'new-password' : 'current-password'
+    $('verRegistro').classList.toggle('activa', registro)
+    $('verEntrar').classList.toggle('activa', !registro)
+    avisar('')
+}
+$('verEntrar').onclick = () => pestana(false)
+$('verRegistro').onclick = () => pestana(true)
+
+$('formAcceso').onsubmit = e => {
+    e.preventDefault()
+    accion($('enviar'), async () => {
+        const email = $('correo').value.trim(), password = $('clave').value, nombre = $('nombre').value.trim()
+        if(!email || password.length < 8) throw new Error('Completá el correo y una contraseña de al menos 8 caracteres.')
+        if(registrando){
+            if(!NOMBRE_VALIDO.test(nombre)) throw new Error('El nombre debe tener de 2 a 24 letras o números.')
+            const res = await api('/auth/v1/signup', { metodo: 'POST', cuerpo: { email, password, data: { display_name: nombre } } })
+            if(!res.access_token){
+                pestana(false)
+                avisar('Si el correo es válido, te llega un enlace para confirmar la cuenta. Después iniciá sesión.')
+                return
+            }
+            guardarSesion(res)
+        } else {
+            guardarSesion(await api('/auth/v1/token?grant_type=password', { metodo: 'POST', cuerpo: { email, password } }))
+        }
+        $('clave').value = ''
+        await mostrar()
+    })
+}
+
+$('salir').onclick = () => accion($('salir'), async () => {
+    try { await api('/auth/v1/logout', { metodo: 'POST' }) }
+    finally { guardarSesion(null); await mostrar() }
+})
+
+$('guardarNombre').onclick = () => accion($('guardarNombre'), async () => {
+    const nombre = $('miNombre').value.trim()
+    if(!NOMBRE_VALIDO.test(nombre)) throw new Error('El nombre debe tener de 2 a 24 letras o números.')
+    await api(`/rest/v1/profiles?id=eq.${sesion.id}`, { metodo: 'PATCH', cuerpo: { display_name: nombre } })
+    avisar('Nombre guardado.')
+})
+
+/** La foto se vuelve a dibujar: se sube una imagen nueva de 256x256, nunca el archivo original. */
+async function prepararFoto(archivo){
+    if(!['image/png', 'image/jpeg', 'image/webp'].includes(archivo.type) || archivo.size > 5 * 1024 * 1024){
+        throw new Error('Elegí una foto PNG, JPG o WEBP de hasta 5 MB.')
+    }
+    let imagen
+    try { imagen = await createImageBitmap(archivo) }
+    catch(e){ throw new Error('Ese archivo no es una imagen válida.') }
+    const lado = Math.min(imagen.width, imagen.height)
+    const lienzo = document.createElement('canvas')
+    lienzo.width = lienzo.height = 256
+    lienzo.getContext('2d').drawImage(imagen, (imagen.width - lado) / 2, (imagen.height - lado) / 2, lado, lado, 0, 0, 256, 256)
+    return new Promise(r => lienzo.toBlob(r, 'image/webp', 0.85))
+}
+
+$('archivo').onchange = () => accion($('salir'), async () => {
+    const archivo = $('archivo').files[0]
+    $('archivo').value = ''
+    if(!archivo) return
+    const foto = await prepararFoto(archivo)
+    await api(`/storage/v1/object/avatars/${sesion.id}/avatar`, { metodo: 'POST', cuerpo: foto, tipo: foto.type, cabeceras: { 'x-upsert': 'true' } })
+    await api(`/rest/v1/profiles?id=eq.${sesion.id}`, { metodo: 'PATCH', cuerpo: { has_avatar: true } })
+    await cargarPanel()
+    avisar('Foto actualizada.')
+})
+
+$('cantLaunchers').oninput = calcular
+$('cantInstancias').oninput = calcular
+
+$('pedir').onclick = () => accion($('pedir'), async () => {
+    const { l, i } = calcular()
+    await api('/rest/v1/rpc/crear_pedido', { metodo: 'POST', cuerpo: { p_launchers: l, p_instances: i } })
+    await cargarPanel()
+    avisar('Pedido registrado.')
+})
+
+if(!URL_BASE || !CLAVE){
+    avisar('Las cuentas se activan muy pronto. Mientras tanto, escribinos por Discord.')
+} else {
+    // El enlace de confirmación vuelve con datos en la dirección: se borran.
+    if(location.hash) history.replaceState(null, '', location.pathname)
+    try { sesion = JSON.parse(sessionStorage.getItem('sesion74')) } catch(e){ sesion = null }
+    mostrar().catch(e => { guardarSesion(null); $('acceso').hidden = false; $('panel').hidden = true; avisar(e.message, true) })
+}

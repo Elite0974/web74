@@ -1,0 +1,56 @@
+  :root { --bg:#0b0b0e; --card:#15151b; --text:#f2f2f4; --muted:#a3a3ad; --gold:#ffcd64; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:radial-gradient(ellipse at top,#241a0c 0%,var(--bg) 60%) fixed; color:var(--text); font-family:system-ui,"Segoe UI",sans-serif; line-height:1.55; }
+  main { max-width:960px; margin:0 auto; padding:56px 20px 32px; text-align:center; }
+  .logo { width:112px; height:112px; border:2px solid #000; border-radius:22px; }
+  h1 { font-size:clamp(2.2rem,7vw,3.4rem); letter-spacing:.04em; margin-top:16px; }
+  h2 { font-size:1.3rem; margin:56px 0 18px; }
+  p.lead { color:var(--muted); max-width:520px; margin:6px auto 0; }
+  .btn { display:inline-block; margin-top:28px; padding:16px 36px; background:var(--gold); color:#1b1204; font-weight:700; font-size:1.1rem; border-radius:12px; text-decoration:none; transition:transform .15s, box-shadow .15s; }
+  .btn:hover, .btn:focus-visible { transform:translateY(-2px); box-shadow:0 10px 30px #ffcd6440; }
+  .meta { color:var(--muted); font-size:.9rem; margin-top:12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  figure { background:var(--card); border-radius:14px; overflow:hidden; }
+  figure img { display:block; width:100%; height:auto; }
+  figcaption { padding:10px; color:var(--muted); font-size:.92rem; }
+  ol { background:var(--card); border-radius:14px; padding:22px 22px 22px 44px; text-align:left; max-width:600px; margin:0 auto; }
+  li + li { margin-top:8px; }
+  nav { display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-top:56px; }
+  a { color:var(--gold); }
+  footer { color:var(--muted); font-size:.8rem; margin-top:24px; }
+  .volver { text-align:left; }
+  [hidden] { display:none !important; }
+  .caja { background:var(--card); border-radius:14px; padding:22px; text-align:left; }
+  .angosta { max-width:400px; margin:28px auto 0; }
+  label { display:block; color:var(--muted); font-size:.9rem; margin-bottom:12px; }
+  input { display:block; width:100%; margin-top:4px; padding:10px 12px; border-radius:8px; border:1px solid #34343d; background:#0f0f13; color:var(--text); font:inherit; }
+  input[type=number] { width:110px; }
+  button, .boton { display:inline-block; padding:9px 16px; border-radius:8px; border:1px solid #34343d; background:#22222a; color:var(--text); font:inherit; cursor:pointer; margin:0; }
+  button:hover, .boton:hover { border-color:var(--gold); }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.btn { display:block; width:100%; margin-top:8px; background:var(--gold); color:#1b1204; border:0; }
+  .pestanas { display:flex; gap:8px; margin-bottom:18px; }
+  .pestanas button { flex:1; }
+  .pestanas .activa { border-color:var(--gold); color:var(--gold); }
+  .aviso { max-width:560px; margin:16px auto 0; padding:12px 16px; border-radius:10px; background:#1d2a1d; }
+  .aviso.error { background:#34191b; }
+  .perfil { display:flex; gap:20px; align-items:center; flex-wrap:wrap; margin-top:28px; }
+  .perfil img { border-radius:50%; object-fit:cover; }
+  .perfil > div { flex:1; min-width:240px; }
+  .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
+  .resumen { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .resumen .caja { text-align:center; }
+  .resumen strong { display:block; font-size:2.2rem; color:var(--gold); }
+  .resumen span, .lista span { color:var(--muted); font-size:.9rem; }
+  .lista { list-style:none; display:grid; gap:10px; text-align:left; }
+  .lista li { background:var(--card); border-radius:12px; padding:14px 18px; margin:0; }
+  .lista span { display:block; }
+  .lista button { margin-top:10px; }
+  .regalo { color:var(--gold); margin:8px 0 12px; }
+  .total { margin:8px 0; font-size:1.1rem; }
+  .tarjetas { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .tarjetas .caja { text-align:center; }
+  .tarjetas strong { display:block; font-size:2rem; color:var(--gold); }
+  .tarjetas button { margin-top:14px; }
+  .nota { color:var(--muted); margin-top:14px; }
+  #irCuenta { text-align:right; }
