@@ -2,7 +2,7 @@
 
 Versión de prueba de Launcher 74, un launcher de Minecraft personalizado.
 
-**[Descargar para Windows](https://github.com/Elite0974/web74/releases/latest/download/Launcher-74-setup-1.0.0.exe)** · [Página web](https://elite0974.github.io/web74/)
+**[Descargar para Windows](https://github.com/Elite0974/web74/releases/latest/download/Launcher-74-setup-1.0.1.exe)** · [Página web](https://elite0974.github.io/web74/)
 
 El instalador no tiene firma digital, así que Windows puede mostrar un aviso al abrirlo.
 
