@@ -123,12 +123,12 @@ async function confirmarPaypal(){
     }
 }
 
-function botonDiscord(pedido){
+function botonDiscord(pedido, numero){
     const b = document.createElement('button')
     b.type = 'button'
     b.textContent = 'Arreglar por Discord'
     b.onclick = () => {
-        $('ticketPedido').textContent = `Mencioná que es por el pedido ${pedido.id}.`
+        $('ticketPedido').textContent = `Mencioná que es por tu pedido ${numero} (referencia ${pedido.id}).`
         $('ventanaDiscord').showModal()
     }
     return b
@@ -137,11 +137,13 @@ $('cerrarDiscord').onclick = () => $('ventanaDiscord').close()
 $('irDiscord').onclick = () => $('ventanaDiscord').close()
 
 function pintarPedidos(){
-    lista('listaPedidos', pedidosActuales.map(p => {
+    lista('listaPedidos', pedidosActuales.map((p, i) => {
+        // Cada cuenta numera sus pedidos desde 1; la referencia es el número único de la base.
+        const numero = pedidosActuales.length - i
         const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000
-        const li = item(`Pedido ${p.id} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
-            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}`)
-        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p), ' ', botonDiscord(p))
+        const li = item(`Pedido ${numero} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
+            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''} · ref. ${p.id}`)
+        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p), ' ', botonDiscord(p, numero))
         return li
     }), 'Todavía no hiciste pedidos.')
 }
