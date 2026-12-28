@@ -195,7 +195,12 @@ async function cargarDueno(){
         }
         const nota = document.createElement('span')
         nota.textContent = d.comentario
+        const ver = document.createElement('a')
+        ver.className = 'boton'
+        ver.href = `disenar.html?ver=${encodeURIComponent(d.user_id)}`
+        ver.textContent = 'Ver diseño'
         li.append(colores, nota)
+        if(d.user_id) li.append(ver)
         return li
     }), 'Todavía no llegó ningún diseño.')
 }
