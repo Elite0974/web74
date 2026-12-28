@@ -44,7 +44,10 @@
     <h3>Elemento elegido: <span id="elegido">ninguno</span></h3>
     <p class="nota" id="sinElegir">Tocá algo de la vista previa para cambiarlo.</p>
     <div class="fila" id="opcionesElemento" hidden>
-      <label>Tamaño <select id="tamano"><option value="1">Chico</option><option value="2">Mediano</option><option value="3">Grande</option></select></label>
+      <label>Tamaño <input id="el_s" type="range" min="40" max="300"></label>
+      <label>Ancho <input id="el_an" type="range" min="10" max="400"></label>
+      <label>Alto <input id="el_al" type="range" min="10" max="400"></label>
+      <label>Curva del texto <input id="el_k" type="range" min="-100" max="100"></label>
       <label>Texto <input id="rotulo" maxlength="20"></label>
       <button type="button" id="ocultar">Ocultar</button>
       <button type="button" id="centrar">Centrar a lo ancho</button>
@@ -53,11 +56,16 @@
     <div class="fila" id="opcionesForma" hidden>
       <label>Color <input id="colorForma" type="color"></label>
       <label>Opacidad <input id="opacidad" type="range" min="10" max="100"></label>
+      <label class="tilde"><input type="checkbox" id="degradarForma"> Degradado</label>
+      <label>Segundo color <input id="color2Forma" type="color"></label>
+      <label>Curvatura <input id="curvaForma" type="range" min="-100" max="100"></label>
+      <label>Grosor <input id="grosorForma" type="range" min="1" max="40"></label>
+      <label>Texto <input id="textoForma" maxlength="30"></label>
       <button type="button" id="alFrente">Traer al frente</button>
       <button type="button" id="borrarForma">Borrar forma</button>
     </div>
     <div class="fila" id="ocultos"></div>
-    <p class="nota">Agregá formas y estiralas desde el punto blanco de la esquina.</p>
+    <p class="nota">Agregá formas y estiralas desde sus puntos blancos.</p>
     <div class="fila" id="agregarForma"></div>
   </section>
 
@@ -72,15 +80,20 @@
       </div>
       <div class="fila">
         <label>Acomodo inicial <select id="menu"><option value="abajo">Menú abajo</option><option value="izquierda">Menú a la izquierda</option><option value="centro">Menú en el centro</option></select></label>
-        <label>Letra <select id="letra"><option value="moderna">Moderna</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option></select></label>
+        <label>Letra <select id="letra"><option value="moderna">Moderna</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option><option value="impacto">Impacto</option><option value="redonda">Redonda</option><option value="divertida">Divertida</option><option value="manuscrita">Manuscrita</option></select></label>
+      </div>
+      <div class="fila">
+        <label>Color de degradado <input id="color2" type="color" value="#ff6a3d"></label>
+        <label>Dirección del degradado <input id="angulo" type="range" min="0" max="360" value="135"></label>
       </div>
     </section>
 
     <section class="caja">
       <h3>Botones</h3>
       <div class="fila">
-        <label>Forma <select id="botones"><option value="redondeados">Redondeados</option><option value="rectos">Rectos</option><option value="pildora">Píldora</option></select></label>
-        <label>Textura <select id="textura"><option value="lisa">Lisa</option><option value="piedra">Piedra</option><option value="madera">Madera</option><option value="vidrio">Vidrio</option><option value="borde">Solo borde</option><option value="imagen">Mi imagen</option></select></label>
+        <label>Forma <select id="botones"><option value="redondeados">Redondeados</option><option value="rectos">Rectos</option><option value="pildora">Píldora</option><option value="bloque">Bloque 3D</option><option value="hoja">Hoja</option><option value="cortados">Puntas cortadas</option><option value="octogono">Octógono</option><option value="hexagono">Hexágono</option><option value="paralelogramo">Inclinado</option><option value="flecha">Flecha</option></select></label>
+        <label>Textura <select id="textura"><option value="lisa">Lisa</option><option value="degradado">Degradado</option><option value="piedra">Piedra</option><option value="madera">Madera</option><option value="tierra">Tierra</option><option value="ladrillos">Ladrillos</option><option value="vidrio">Vidrio</option><option value="borde">Solo borde</option><option value="texto">Sin fondo (solo texto)</option><option value="imagen">Mi imagen</option></select></label>
+        <label>Al apretar <select id="animacion"><option value="hundir">Se hunde</option><option value="rebote">Rebota</option><option value="brillo">Brilla</option><option value="pulso">Pulso</option><option value="girar">Gira</option><option value="temblar">Tiembla</option><option value="ninguna">Nada</option></select></label>
       </div>
       <label>Imagen para los botones <input id="archivoBoton" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </section>
@@ -90,6 +103,7 @@
       <label>Fondo <select id="tipoFondo"><option value="color">Color liso</option><option value="degradado">Degradado</option><option value="ladrillos">Ladrillos</option><option value="tierra">Tierra</option><option value="piedra">Piedra</option><option value="madera">Madera</option><option value="cuadricula">Cuadrícula</option><option value="imagen">Mi imagen</option><option value="video">Mi video</option></select></label>
       <label>Imagen de fondo <input id="archivoFondo" type="file" accept="image/png,image/jpeg,image/webp"></label>
       <label>Video de fondo (MP4 o WEBM, hasta 20 MB) <input id="archivoVideo" type="file" accept="video/mp4,video/webm"></label>
+      <label>Forma del logo <select id="logoForma"><option value="redondeado">Redondeado</option><option value="cuadrado">Cuadrado</option><option value="circulo">Círculo</option><option value="hexagono">Hexágono</option><option value="escudo">Escudo</option><option value="rombo">Rombo</option><option value="estrella">Estrella</option><option value="entero">Entero, sin recortar</option></select></label>
       <label>Logo <input id="archivoLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </section>
 

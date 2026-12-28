@@ -11,32 +11,55 @@ input[type=file] { font-size:.85rem; }
 #capa { position:absolute; inset:0; font-size:2cqw; }
 .letra-bloques { font-family:Consolas,"Courier New",monospace; }
 .letra-clasica { font-family:Georgia,serif; }
-.fondo-degradado { background:linear-gradient(135deg,var(--v-fondo),var(--v-color)); }
-.fondo-ladrillos { background:repeating-linear-gradient(0deg,transparent 0 30px,#0008 30px 33px), repeating-linear-gradient(90deg,#8a3b2a 0 60px,#5e271c 60px 63px); }
-.fondo-tierra { background:repeating-conic-gradient(#5b4028 0 25%,#6d4d31 0 50%) 0 0/32px 32px; }
-.fondo-piedra { background:repeating-conic-gradient(#55565a 0 25%,#696a6e 0 50%) 0 0/44px 44px; }
-.fondo-madera { background:repeating-linear-gradient(0deg,#7a5430 0 26px,#5d3f23 26px 29px,#85603a 29px 55px,#5d3f23 55px 58px); }
+.letra-impacto { font-family:Impact,"Arial Black",sans-serif; }
+.letra-divertida { font-family:"Comic Sans MS","Comic Neue",cursive; }
+.letra-redonda { font-family:"Trebuchet MS",Verdana,sans-serif; }
+.letra-manuscrita { font-family:"Segoe Script","Brush Script MT",cursive; }
+.fondo-degradado { background:linear-gradient(var(--v-angulo),var(--v-fondo),var(--v-color2)); }
+.fondo-ladrillos, .fondo-tierra, .fondo-piedra, .fondo-madera { background-size:8cqw; image-rendering:pixelated; }
+.fondo-ladrillos { background-image:url(img/tex-ladrillos.png); }
+.fondo-tierra { background-image:url(img/tex-tierra.png); }
+.fondo-piedra { background-image:url(img/tex-piedra.png); }
+.fondo-madera { background-image:url(img/tex-madera.png); }
 .fondo-cuadricula { background:linear-gradient(#ffffff18 1px,transparent 1px) 0 0/28px 28px, linear-gradient(90deg,#ffffff18 1px,transparent 1px) 0 0/28px 28px, var(--v-fondo); }
 .fondo-imagen { background-size:cover; background-position:center; }
 .el { position:absolute; white-space:nowrap; touch-action:none; }
 .editando .el { cursor:grab; }
 .editando .el.marcado { outline:2px dashed #fff; outline-offset:3px; }
-.t1 { font-size:.8em; } .t2 { font-size:1em; } .t3 { font-size:1.5em; }
-.el.boton-vista { padding:.55em 1.4em; border:.15em solid var(--v-color); border-radius:.6em; background:var(--v-fondo); color:var(--v-texto); font-family:inherit; font-weight:600; line-height:1.2; }
-.el.principal-vista { background:var(--v-color); color:var(--v-fondo); font-weight:800; }
+.boton-vista { display:block; border:.15em solid var(--v-color); border-radius:.6em; background:var(--v-fondo); color:var(--v-texto); font-family:inherit; font-weight:600; line-height:1.2; margin:0; }
+.editando .boton-vista { cursor:grab; }
+.boton-vista.principal-vista { background:var(--v-color); color:var(--v-fondo); font-weight:800; }
 .forma-rectos .boton-vista { border-radius:0; }
 .forma-pildora .boton-vista { border-radius:999px; }
-.tex-piedra .boton-vista { background:repeating-conic-gradient(#5f6064 0 25%,#737478 0 50%) 0 0/.8em .8em; color:#fff; text-shadow:1px 1px 2px #000; }
-.tex-madera .boton-vista { background:repeating-linear-gradient(0deg,#8b6238 0 .45em,#6d4a28 .45em .55em); color:#fff; text-shadow:1px 1px 2px #000; }
+.forma-hoja .boton-vista { border-radius:1.2em 0; }
+.forma-bloque .boton-vista { border-radius:0; border-color:#000; box-shadow:inset .15em .15em 0 #fff6, inset -.15em -.2em 0 #0008; }
+.forma-cortados .boton-vista { border-radius:0; clip-path:polygon(.6em 0,100% 0,100% calc(100% - .6em),calc(100% - .6em) 100%,0 100%,0 .6em); }
+.forma-octogono .boton-vista { border-radius:0; clip-path:polygon(.7em 0,calc(100% - .7em) 0,100% .7em,100% calc(100% - .7em),calc(100% - .7em) 100%,.7em 100%,0 calc(100% - .7em),0 .7em); }
+.forma-hexagono .boton-vista { border-radius:0; clip-path:polygon(1em 0,calc(100% - 1em) 0,100% 50%,calc(100% - 1em) 100%,1em 100%,0 50%); }
+.forma-paralelogramo .boton-vista { border-radius:0; clip-path:polygon(.9em 0,100% 0,calc(100% - .9em) 100%,0 100%); }
+.forma-flecha .boton-vista { border-radius:0; clip-path:polygon(0 0,calc(100% - 1.1em) 0,100% 50%,calc(100% - 1.1em) 100%,0 100%); }
+.tex-degradado .boton-vista { background:linear-gradient(var(--v-angulo),var(--v-color),var(--v-color2)); border-color:transparent; color:var(--v-fondo); }
+.tex-piedra .boton-vista, .tex-madera .boton-vista, .tex-tierra .boton-vista, .tex-ladrillos .boton-vista { background-size:4em; image-rendering:pixelated; border-color:#1b1b1d; color:#fff; text-shadow:1px 1px 0 #000, 0 0 3px #000; box-shadow:inset .15em .15em 0 #fff5, inset -.15em -.2em 0 #0007; }
+.tex-piedra .boton-vista { background-image:url(img/tex-piedra.png); }
+.tex-madera .boton-vista { background-image:url(img/tex-madera.png); }
+.tex-tierra .boton-vista { background-image:url(img/tex-tierra.png); }
+.tex-ladrillos .boton-vista { background-image:url(img/tex-ladrillos.png); }
 .tex-vidrio .boton-vista { background:#ffffff24; backdrop-filter:blur(6px); border-color:#ffffff66; color:var(--v-texto); }
-.tex-borde .boton-vista { background:transparent; }
+.tex-borde .boton-vista { background:transparent; color:var(--v-texto); }
+.tex-texto .boton-vista { background:transparent; border-color:transparent; color:var(--v-texto); text-shadow:0 2px 6px #000; clip-path:none; box-shadow:none; }
 .tex-imagen .boton-vista { background-size:cover; background-position:center; text-shadow:1px 1px 3px #000; }
-.el.titulo-vista { font-weight:800; font-size:2em; color:var(--v-color); text-shadow:0 2px 6px #000a; }
-.titulo-vista.t1 { font-size:1.4em; } .titulo-vista.t3 { font-size:3em; }
-.el.logo-vista { width:6em; height:6em; border-radius:18%; object-fit:cover; }
-.logo-vista.t1 { width:4em; height:4em; } .logo-vista.t3 { width:9em; height:9em; }
-.el.panel-vista { width:64%; padding:1em 1.2em; border-radius:.8em; background:#000a; text-align:left; white-space:normal; line-height:1.9; }
-.panel-vista.t1 { width:44%; } .panel-vista.t3 { width:84%; }
+.titulo-vista { font-weight:800; line-height:1.2; color:var(--v-color); text-shadow:0 2px 6px #000a; }
+.curvo { display:block; width:100%; height:100%; overflow:visible; }
+.titulo-vista .curvo { height:auto; }
+.logo-vista img { display:block; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.logo-redondeado { border-radius:18%; }
+.logo-circulo { border-radius:50%; }
+.logo-hexagono { clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%); }
+.logo-escudo { clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%); }
+.logo-rombo { clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.logo-estrella { clip-path:polygon(50% 0,65% 30%,100% 35%,76% 62%,82% 100%,50% 83%,18% 100%,24% 62%,0 35%,35% 30%); }
+.logo-vista img.logo-entero { object-fit:contain; }
+.panel-vista { border-radius:.8em; background:#000a; text-align:left; white-space:normal; line-height:1.9; }
 .panel-vista span { display:flex; justify-content:space-between; gap:1em; border-bottom:1px solid #fff2; }
 .progreso { position:absolute; left:10%; right:10%; bottom:3%; height:1.4em; border-radius:1em; background:#000b; overflow:hidden; }
 .progreso i { display:block; height:100%; width:0; background:var(--v-color); transition:width 2.5s linear; }
@@ -46,10 +69,17 @@ input[type=file] { font-size:.85rem; }
 .circulo { border-radius:50%; }
 .triangulo { clip-path:polygon(50% 0,100% 100%,0 100%); }
 .rombo { clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%); }
+.hexagono { clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%); }
+.estrella { clip-path:polygon(50% 0,65% 30%,100% 35%,76% 62%,82% 100%,50% 83%,18% 100%,24% 62%,0 35%,35% 30%); }
+.anillo { border-radius:50%; border:1.2cqw solid; }
 .linea { border-radius:1em; }
+.trazo { display:block; width:100%; height:100%; overflow:visible; }
 .editando .forma { cursor:grab; }
 .editando .forma.marcado { outline:2px dashed #fff; }
-.asa { position:absolute; right:-9px; bottom:-9px; width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid #000; cursor:nwse-resize; }
+.asa { position:absolute; z-index:2; width:13px; height:13px; margin:-7px; border-radius:50%; background:#fff; border:2px solid #000; }
+.h00 { left:0; top:0; cursor:nwse-resize; } .h10 { left:50%; top:0; cursor:ns-resize; } .h20 { left:100%; top:0; cursor:nesw-resize; }
+.h01 { left:0; top:50%; cursor:ew-resize; } .h21 { left:100%; top:50%; cursor:ew-resize; }
+.h02 { left:0; top:100%; cursor:nesw-resize; } .h12 { left:50%; top:100%; cursor:ns-resize; } .h22 { left:100%; top:100%; cursor:nwse-resize; }
 #elemento .fila + .fila { margin-top:8px; }
 #gestion { margin-top:10px; }
 #gestion .fila + .fila { margin-top:10px; }

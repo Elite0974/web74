@@ -32,7 +32,7 @@ PROPIAS.forEach((p, i) => {
     ELEMENTOS[p] = { titulo: titulo(''), lista: e('Contenido', 'panel', '', 50, 45), volver: volver() }
     ELEMENTOS.inicio[`ir_${p}`] = e('Botón de la pestaña', 'boton', '', 96, 22 + i * 13, 2, p)
 })
-const MAX_TOTAL_FORMAS = 40
+const MAX_TOTAL_FORMAS = 30
 
 const FILAS = {
     instancias: [['Evento 1', 'Jugar'], ['Evento 2', 'Jugar'], ['Test', 'Jugar']],
@@ -46,17 +46,26 @@ const ACOMODOS = {
     centro: { instancias: [50, 79], ajustes: [34, 92], cuenta: [50, 92], noticias: [66, 92], jugar: [50, 66] }
 }
 ACOMODOS.centro.servidor = [50, 57]
-const LISTAS = { botones: ['redondeados', 'rectos', 'pildora'], menu: ['abajo', 'izquierda', 'centro'], letra: ['moderna', 'bloques', 'clasica'],
-    textura: ['lisa', 'piedra', 'madera', 'vidrio', 'borde', 'imagen'], tipoFondo: ['color', 'degradado', 'ladrillos', 'tierra', 'piedra', 'madera', 'cuadricula', 'imagen', 'video'] }
-const BASE = { nombre: '', color: '#ffcd64', fondo: '#15151b', texto: '#f2f2f4', botones: 'redondeados', menu: 'abajo', comentario: '',
-    letra: 'moderna', textura: 'lisa', tipoFondo: 'color', sonido: true, musica: false, ocultarAlJugar: true }
+const LISTAS = { menu: ['abajo', 'izquierda', 'centro'],
+    botones: ['redondeados', 'rectos', 'pildora', 'bloque', 'hoja', 'cortados', 'octogono', 'hexagono', 'paralelogramo', 'flecha'],
+    letra: ['moderna', 'bloques', 'clasica', 'impacto', 'divertida', 'redonda', 'manuscrita'],
+    textura: ['lisa', 'degradado', 'piedra', 'madera', 'tierra', 'ladrillos', 'vidrio', 'borde', 'texto', 'imagen'],
+    animacion: ['hundir', 'rebote', 'brillo', 'pulso', 'girar', 'temblar', 'ninguna'],
+    logoForma: ['redondeado', 'cuadrado', 'circulo', 'hexagono', 'escudo', 'rombo', 'estrella', 'entero'],
+    tipoFondo: ['color', 'degradado', 'ladrillos', 'tierra', 'piedra', 'madera', 'cuadricula', 'imagen', 'video'] }
+const BASE = { nombre: '', color: '#ffcd64', color2: '#ff6a3d', angulo: 135, fondo: '#15151b', texto: '#f2f2f4', botones: 'redondeados', menu: 'abajo', comentario: '',
+    letra: 'moderna', textura: 'lisa', animacion: 'hundir', logoForma: 'redondeado', tipoFondo: 'color', sonido: true, musica: false, ocultarAlJugar: true }
 const ARCHIVOS = { fondo: 'archivoFondo', boton: 'archivoBoton', logo: 'archivoLogo', video: 'archivoVideo' }
 
 let diseno, pantalla = 'inicio', elegido = null, probando = false, ajeno = false
 const blobs = {}, urls = {}
 
-const FORMAS = { rectangulo: 'Rectángulo', redondeado: 'Redondeado', circulo: 'Círculo', triangulo: 'Triángulo', rombo: 'Rombo', linea: 'Línea' }
+const FORMAS = { rectangulo: 'Rectángulo', redondeado: 'Redondeado', circulo: 'Círculo', anillo: 'Anillo', triangulo: 'Triángulo', rombo: 'Rombo',
+    hexagono: 'Hexágono', estrella: 'Estrella', linea: 'Línea', curva: 'Línea curva', onda: 'Onda', texto: 'Texto curvo' }
+const TRAZOS = ['curva', 'onda']
+const CURVAS = [...TRAZOS, 'texto']
 const MAX_FORMAS = 10
+const ESCALA_VIEJA = { 1: 80, 2: 100, 3: 150 }
 
 const nombrePantalla = p => PANTALLAS[p] ?? (diseno.nombres[p] || 'Pestaña')
 const activa = p => p === 'inicio' || diseno.activas.includes(p)
@@ -67,8 +76,9 @@ const disponible = id => { const ir = ELEMENTOS[pantalla][id].ir; return !ir || 
 function limpiar(origen = {}){
     const d = { pantallas: {}, archivos: {} }
     for(const [c, v] of Object.entries(BASE)) d[c] = typeof origen[c] === typeof v ? origen[c] : v
-    for(const c of ['color', 'fondo', 'texto']) if(!/^#[0-9a-f]{6}$/.test(d[c])) d[c] = BASE[c]
+    for(const c of ['color', 'color2', 'fondo', 'texto']) if(!/^#[0-9a-f]{6}$/.test(d[c])) d[c] = BASE[c]
     for(const [c, l] of Object.entries(LISTAS)) if(!l.includes(d[c])) d[c] = BASE[c]
+    d.angulo = Number.isFinite(d.angulo) ? Math.min(360, Math.max(0, d.angulo)) : BASE.angulo
     d.nombre = d.nombre.slice(0, 24)
     d.comentario = d.comentario.slice(0, 500)
     const n = (v, min, max, def) => Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def
@@ -76,7 +86,8 @@ function limpiar(origen = {}){
         d.pantallas[p] = {}
         for(const [id, base] of Object.entries(elementos)){
             const g = origen.pantallas?.[p]?.[id] ?? {}
-            d.pantallas[p][id] = { x: n(g.x, 0, 100, base.x), y: n(g.y, 0, 100, base.y), t: [1, 2, 3].includes(g.t) ? g.t : base.t,
+            d.pantallas[p][id] = { x: n(g.x, 0, 100, base.x), y: n(g.y, 0, 100, base.y), s: n(g.s, 40, 300, ESCALA_VIEJA[g.t] ?? ESCALA_VIEJA[base.t]),
+                an: n(g.an, 10, 400, 100), al: n(g.al, 10, 400, 100), k: n(g.k, -100, 100, 0),
                 r: n(g.r, 0, 359, 0), v: g.v !== false, texto: typeof g.texto === 'string' ? g.texto.slice(0, 20) : base.texto }
         }
     }
@@ -95,8 +106,14 @@ function limpiar(origen = {}){
         restantes -= validas.length
         d.formas[p] = validas.map(f => {
             const w = n(f.w, 2, 100, 20), h = n(f.h, 1, 100, 20)
-            return { f: f.f, w, h, x: n(f.x, 0, 100 - w, 0), y: n(f.y, 0, 100 - h, 0),
-                c: /^#[0-9a-f]{6}$/.test(f.c) ? f.c : d.color, o: n(f.o, 10, 100, 80), frente: f.frente === true, r: n(f.r, 0, 359, 0) }
+            const color = (v, def) => /^#[0-9a-f]{6}$/.test(v) ? v : def
+            const nueva = { f: f.f, w, h, x: n(f.x, 0, 100 - w, 0), y: n(f.y, 0, 100 - h, 0),
+                c: color(f.c, d.color), o: n(f.o, 10, 100, 80), frente: f.frente === true, r: n(f.r, 0, 359, 0) }
+            if(f.g === true) Object.assign(nueva, { g: true, c2: color(f.c2, d.color2) })
+            if(CURVAS.includes(f.f)) nueva.k = n(f.k, -100, 100, 50)
+            if(TRAZOS.includes(f.f)) nueva.gr = n(f.gr, 1, 40, 6)
+            if(f.f === 'texto') nueva.t = typeof f.t === 'string' ? f.t.slice(0, 30) : 'Tu texto'
+            return nueva
         })
     }
     for(const a of Object.keys(ARCHIVOS)) d.archivos[a] = origen.archivos?.[a] === true
@@ -120,16 +137,81 @@ function crear(tipo, clase, texto){
     return n
 }
 
+const SVG = 'http://www.w3.org/2000/svg'
+let serie = 0
+function svg(tipo, atributos = {}){
+    const n = document.createElementNS(SVG, tipo)
+    for(const [a, v] of Object.entries(atributos)) n.setAttribute(a, v)
+    return n
+}
+
+function gradiente(raiz, a, b){
+    const id = `g${++serie}`
+    const g = svg('linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: raiz.viewBox.baseVal.width, y2: 0 })
+    g.append(svg('stop', { offset: 0, 'stop-color': a }), svg('stop', { offset: 1, 'stop-color': b }))
+    raiz.append(g)
+    return `url(#${id})`
+}
+
+/** Texto que sigue un arco; k positivo lo curva hacia arriba. */
+function textoCurvo(texto, k, color, color2){
+    const raiz = svg('svg', { viewBox: '0 0 300 100', class: 'curvo' })
+    const id = `t${++serie}`, y = 62 + k * .2
+    raiz.append(svg('path', { id, d: `M8 ${y} Q150 ${y - k * .8} 292 ${y}`, fill: 'none' }))
+    const t = svg('text', { fill: color2 ? gradiente(raiz, color, color2) : color, 'text-anchor': 'middle', 'font-size': 34, 'font-weight': 800 })
+    const camino = svg('textPath', { href: `#${id}`, startOffset: '50%' })
+    camino.textContent = texto
+    t.append(camino)
+    raiz.append(t)
+    return raiz
+}
+
+function trazo(f){
+    const raiz = svg('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', class: 'trazo' })
+    const d = f.f === 'curva' ? `M2 50 Q50 ${50 - f.k} 98 50` : `M2 50 C18 ${50 - f.k} 34 ${50 - f.k} 50 50 S82 ${50 + f.k} 98 50`
+    const p = svg('path', { d, fill: 'none', stroke: f.g ? gradiente(raiz, f.c, f.c2) : f.c, 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' })
+    p.style.strokeWidth = `${f.gr / 8}cqw`
+    raiz.append(p)
+    return raiz
+}
+
+const esBoton = tipo => tipo === 'boton' || tipo === 'principal'
+const BASE_LETRA = { boton: 1, principal: 1, titulo: 2, panel: 1, logo: 1 }
+
+/** Tamaño propio de cada elemento: escala, ancho y alto. */
+function dimensionar(n, tipo, g){
+    n.style.fontSize = `${BASE_LETRA[tipo] * g.s / 100}em`
+    if(esBoton(tipo)) n.style.padding = `${.55 * g.al / 100}em ${1.4 * g.an / 100}em`
+    else if(tipo === 'logo'){
+        n.style.width = `${6 * g.an / 100}em`
+        n.style.height = `${6 * g.al / 100}em`
+    } else if(tipo === 'panel'){
+        n.style.width = `${Math.min(98, 64 * g.an / 100)}%`
+        n.style.padding = `${g.al / 100}em 1.2em`
+    } else if(g.k) n.style.width = `${10 * g.an / 100}em`
+}
+
+function manija(n, hx, hy){
+    const m = crear('span', `asa h${hx + 1}${hy + 1}`)
+    m.dataset.hx = hx
+    m.dataset.hy = hy
+    n.append(m)
+}
+
 function nodo(id){
     const base = ELEMENTOS[pantalla][id], g = diseno.pantallas[pantalla][id]
-    let n
+    let n, marco
     if(base.tipo === 'logo'){
-        n = crear('img', 'logo-vista')
-        n.src = urls.logo || 'img/logo.png'
-        n.alt = 'Logo'
-        n.draggable = false
+        n = crear('div', 'logo-vista')
+        const img = crear('img', `logo-${diseno.logoForma}`)
+        img.src = urls.logo || 'img/logo.png'
+        img.alt = 'Logo'
+        img.draggable = false
+        n.append(img)
     } else if(base.tipo === 'titulo'){
-        n = crear('div', 'titulo-vista', g.texto || (PROPIAS.includes(pantalla) ? nombrePantalla(pantalla) : diseno.nombre || 'Mi launcher'))
+        const texto = g.texto || (PROPIAS.includes(pantalla) ? nombrePantalla(pantalla) : diseno.nombre || 'Mi launcher')
+        n = crear('div', 'titulo-vista', g.k ? undefined : texto)
+        if(g.k) n.append(textoCurvo(texto, g.k, diseno.color))
     } else if(base.tipo === 'panel'){
         n = crear('div', 'panel-vista')
         if(PROPIAS.includes(pantalla)) n.append(crear('p', 'contenido', diseno.contenido[pantalla] || 'Acá va el contenido de tu pestaña.'))
@@ -143,11 +225,22 @@ function nodo(id){
         n.type = 'button'
         if(diseno.textura === 'imagen' && urls.boton) n.style.backgroundImage = `url("${urls.boton}")`
     }
-    n.classList.add('el', `t${g.t}`)
-    if(elegido === id) n.classList.add('marcado')
-    n.dataset.id = id
-    ubicar(n, g)
-    return n
+    // El marco lleva la posición y las manijas; así las formas recortadas no las tapan.
+    marco = crear('div', `el${elegido === id ? ' marcado' : ''}`)
+    marco.dataset.id = id
+    dimensionar(n, base.tipo, g)
+    if(base.tipo === 'panel'){
+        marco.style.width = n.style.width
+        n.style.width = '100%'
+    }
+    marco.append(n)
+    if(elegido === id && !probando && !ajeno){
+        if(base.tipo !== 'titulo' || g.k) manija(marco, 1, 0)
+        if(base.tipo !== 'titulo') manija(marco, 0, 1)
+        manija(marco, 1, 1)
+    }
+    ubicar(marco, g)
+    return marco
 }
 
 const formaElegida = () => elegido?.startsWith('forma:') ? diseno.formas[pantalla][Number(elegido.slice(6))] : null
@@ -157,15 +250,23 @@ function medir(n, f){
 }
 
 function nodoForma(f, i){
-    const n = crear('div', 'forma'), relleno = crear('div', `relleno ${f.f}`)
+    const n = crear('div', 'forma')
     n.dataset.id = `forma:${i}`
-    relleno.style.backgroundColor = f.c
+    let relleno
+    if(TRAZOS.includes(f.f)) relleno = trazo(f)
+    else if(f.f === 'texto') relleno = textoCurvo(f.t, f.k, f.c, f.g ? f.c2 : null)
+    else {
+        relleno = crear('div', `relleno ${f.f}`)
+        const fondo = f.g ? `linear-gradient(135deg, ${f.c}, ${f.c2})` : f.c
+        if(f.f === 'anillo') relleno.style.borderColor = f.c
+        else relleno.style.background = fondo
+    }
     relleno.style.opacity = f.o / 100
     n.append(relleno)
     medir(n, f)
     if(elegido === n.dataset.id){
         n.classList.add('marcado')
-        if(!probando && !ajeno) n.append(crear('span', 'asa'))
+        if(!probando && !ajeno) for(const [hx, hy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) manija(n, hx, hy)
     }
     return n
 }
@@ -179,7 +280,8 @@ function ubicar(n, g){
 
 function pintar(){
     const v = $('vista')
-    for(const c of ['color', 'fondo', 'texto']) v.style.setProperty(`--v-${c}`, diseno[c])
+    for(const c of ['color', 'color2', 'fondo', 'texto']) v.style.setProperty(`--v-${c}`, diseno[c])
+    v.style.setProperty('--v-angulo', `${diseno.angulo}deg`)
     const fondo = diseno.tipoFondo
     v.className = `vista forma-${diseno.botones} tex-${diseno.textura} letra-${diseno.letra} fondo-${fondo}${probando ? '' : ' editando'}`
     v.style.backgroundImage = fondo === 'imagen' && urls.fondo ? `url("${urls.fondo}")` : ''
@@ -211,10 +313,25 @@ function pintar(){
     }
     $('opcionesElemento').hidden = !g
     if(g){
-        $('tamano').value = g.t
-        const conTexto = ['boton', 'principal', 'titulo'].includes(ELEMENTOS[pantalla][elegido].tipo)
-        $('rotulo').parentElement.hidden = !conTexto
+        const tipo = ELEMENTOS[pantalla][elegido].tipo
+        for(const c of ['s', 'an', 'al', 'k']) $(`el_${c}`).value = g[c]
+        $('el_an').parentElement.hidden = tipo === 'titulo' && !g.k
+        $('el_al').parentElement.hidden = tipo === 'titulo'
+        $('el_k').parentElement.hidden = tipo !== 'titulo'
+        $('rotulo').parentElement.hidden = !(esBoton(tipo) || tipo === 'titulo')
         if(document.activeElement !== $('rotulo')) $('rotulo').value = g.texto
+    }
+    if(forma){
+        $('degradarForma').checked = !!forma.g
+        $('color2Forma').value = forma.c2 ?? diseno.color2
+        $('color2Forma').parentElement.hidden = !forma.g
+        $('degradarForma').parentElement.hidden = forma.f === 'anillo'
+        $('curvaForma').parentElement.hidden = !CURVAS.includes(forma.f)
+        $('grosorForma').parentElement.hidden = !TRAZOS.includes(forma.f)
+        $('textoForma').parentElement.hidden = forma.f !== 'texto'
+        if(CURVAS.includes(forma.f)) $('curvaForma').value = forma.k
+        if(TRAZOS.includes(forma.f)) $('grosorForma').value = forma.gr
+        if(forma.f === 'texto' && document.activeElement !== $('textoForma')) $('textoForma').value = forma.t
     }
     $('ocultos').replaceChildren(...Object.keys(ELEMENTOS[pantalla]).filter(id => disponible(id) && !diseno.pantallas[pantalla][id].v).map(id => {
         const b = crear('button', '', `Mostrar: ${ELEMENTOS[pantalla][id].nombre}`)
@@ -277,6 +394,15 @@ function pitido(){
     o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .1)
 }
 
+const ANIMACIONES = {
+    hundir: [{ scale: '1' }, { scale: '.86' }, { scale: '1' }],
+    rebote: [{ scale: '1' }, { scale: '1.25' }, { scale: '.9' }, { scale: '1.08' }, { scale: '1' }],
+    brillo: [{ filter: 'brightness(1)' }, { filter: 'brightness(1.9)' }, { filter: 'brightness(1)' }],
+    pulso: [{ boxShadow: '0 0 0 0 #fffc' }, { boxShadow: '0 0 0 .7em #fff0' }],
+    girar: [{ rotate: '0deg' }, { rotate: '360deg' }],
+    temblar: [{ translate: '0' }, { translate: '-.3em' }, { translate: '.3em' }, { translate: '-.2em' }, { translate: '0' }]
+}
+
 function jugar(){
     if($('vista').querySelector('.progreso')) return
     const barra = crear('div', 'progreso'), relleno = crear('i')
@@ -288,7 +414,7 @@ function jugar(){
 
 // Arrastrar (modo editar) o tocar (modo probar).
 $('capa').addEventListener('pointerdown', ev => {
-    const n = ev.target.closest('.el, .forma')
+    let n = ev.target.closest('.el, .forma')
     if(!n){
         if(elegido && !probando){ elegido = null; pintar() }
         return
@@ -296,17 +422,24 @@ $('capa').addEventListener('pointerdown', ev => {
     const id = n.dataset.id
     if(probando){
         const base = ELEMENTOS[pantalla][id]
-        if(base.tipo !== 'boton' && base.tipo !== 'principal') return
+        if(!base || !esBoton(base.tipo)) return
         if(diseno.sonido) pitido()
-        if(base.tipo === 'principal') jugar()
-        else if(base.ir) irA(base.ir)
+        const cuadros = ANIMACIONES[diseno.animacion]
+        // La muestra se ve aunque el sistema tenga las animaciones apagadas: es lo que se está eligiendo.
+        if(cuadros) n.firstElementChild.animate(cuadros, { duration: 320, easing: 'ease-out' })
+        setTimeout(() => {
+            if(base.tipo === 'principal') jugar()
+            else if(base.ir) irA(base.ir)
+        }, cuadros ? 300 : 0)
         return
     }
     ev.preventDefault()
     elegido = id
     if(ajeno) return
     if(id.startsWith('forma:')) return arrastrarForma(ev)
-    for(const o of $('capa').children) o.classList.toggle('marcado', o === n)
+    if(ev.target.classList.contains('asa')) return escalar(ev)
+    pintar()
+    n = $('capa').querySelector(`[data-id="${id}"]`)
     const g = diseno.pantallas[pantalla][id]
     const marco = $('capa').getBoundingClientRect()
     const desde = { x: g.x, y: g.y }
@@ -329,34 +462,8 @@ $('capa').addEventListener('pointerdown', ev => {
     window.addEventListener('pointercancel', soltar)
 })
 
-/** Mueve la forma, o la estira si se agarró de la esquina. */
-function arrastrarForma(ev){
-    const estirar = ev.target.classList.contains('asa')
-    const f = formaElegida()
-    pintar()
-    const n = $('capa').querySelector(`[data-id="${elegido}"]`)
-    const marco = $('capa').getBoundingClientRect()
-    const desde = { px: ev.clientX, py: ev.clientY, x: f.x, y: f.y, w: f.w, h: f.h }
-    const limitar = (v, min, max) => Math.round(Math.min(max, Math.max(min, v)) * 10) / 10
-    const mover = m => {
-        const dx = (m.clientX - desde.px) / marco.width * 100, dy = (m.clientY - desde.py) / marco.height * 100
-        if(estirar){
-            // Se mide sobre los ejes de la forma, aunque esté rotada, dejando quieta la esquina opuesta.
-            const a = f.r * Math.PI / 180, cos = Math.cos(a), sen = Math.sin(a)
-            const px = m.clientX - desde.px, py = m.clientY - desde.py
-            f.w = limitar(desde.w + (px * cos + py * sen) / marco.width * 100, 2, 100)
-            f.h = limitar(desde.h + (py * cos - px * sen) / marco.height * 100, 1, 100)
-            const dw = (f.w - desde.w) / 100 * marco.width, dh = (f.h - desde.h) / 100 * marco.height
-            const cx = (desde.x + desde.w / 2) / 100 * marco.width + (dw * cos - dh * sen) / 2
-            const cy = (desde.y + desde.h / 2) / 100 * marco.height + (dw * sen + dh * cos) / 2
-            f.x = limitar(cx / marco.width * 100 - f.w / 2, 0, 100 - f.w)
-            f.y = limitar(cy / marco.height * 100 - f.h / 2, 0, 100 - f.h)
-        } else {
-            f.x = limitar(desde.x + dx, 0, 100 - f.w)
-            f.y = limitar(desde.y + dy, 0, 100 - f.h)
-        }
-        medir(n, f)
-    }
+/** Sigue el puntero hasta que se suelta. */
+function seguir(mover){
     const soltar = () => {
         window.removeEventListener('pointermove', mover)
         window.removeEventListener('pointerup', soltar)
@@ -368,6 +475,53 @@ function arrastrarForma(ev){
     window.addEventListener('pointercancel', soltar)
 }
 
+/** Manijas de los botones, el logo y los paneles: ancho, alto o todo junto. */
+function escalar(ev){
+    const id = elegido, hx = Number(ev.target.dataset.hx), hy = Number(ev.target.dataset.hy)
+    const g = diseno.pantallas[pantalla][id], tipo = ELEMENTOS[pantalla][id].tipo
+    const contenido = () => $('capa').querySelector(`[data-id="${id}"]`).firstElementChild
+    const n = contenido(), estilo = getComputedStyle(n), letra = parseFloat(estilo.fontSize)
+    const desde = { ...g, px: ev.clientX, py: ev.clientY, ancho: n.offsetWidth || 1, alto: n.offsetHeight || 1 }
+    const limitar = (v, min, max) => Math.round(Math.min(max, Math.max(min, v)))
+    seguir(m => {
+        const dx = m.clientX - desde.px, dy = m.clientY - desde.py
+        if(hx && hy) g.s = limitar(desde.s * (desde.ancho + dx) / desde.ancho, 40, 300)
+        else if(hx) g.an = limitar(esBoton(tipo) ? desde.an + dx / 2 / (1.4 * letra) * 100 : desde.an * (desde.ancho + dx) / desde.ancho, 10, 400)
+        else g.al = limitar(esBoton(tipo) ? desde.al + dy / 2 / (.55 * letra) * 100 : desde.al * (desde.alto + dy) / desde.alto, 10, 400)
+        pintar()
+    })
+}
+
+/** Mueve la forma, o la estira desde cualquiera de sus ocho puntos. */
+function arrastrarForma(ev){
+    const manijaUsada = ev.target.classList.contains('asa') ? [Number(ev.target.dataset.hx), Number(ev.target.dataset.hy)] : null
+    const f = formaElegida()
+    pintar()
+    const n = $('capa').querySelector(`[data-id="${elegido}"]`)
+    const marco = $('capa').getBoundingClientRect()
+    const desde = { px: ev.clientX, py: ev.clientY, x: f.x, y: f.y, w: f.w, h: f.h }
+    const limitar = (v, min, max) => Math.round(Math.min(max, Math.max(min, v)) * 10) / 10
+    seguir(m => {
+        const px = m.clientX - desde.px, py = m.clientY - desde.py
+        if(manijaUsada){
+            // Se mide sobre los ejes de la forma, aunque esté rotada, dejando quieto el lado opuesto.
+            const [hx, hy] = manijaUsada
+            const a = f.r * Math.PI / 180, cos = Math.cos(a), sen = Math.sin(a)
+            f.w = limitar(desde.w + hx * (px * cos + py * sen) / marco.width * 100, 2, 100)
+            f.h = limitar(desde.h + hy * (py * cos - px * sen) / marco.height * 100, 1, 100)
+            const ox = hx * (f.w - desde.w) / 100 * marco.width / 2, oy = hy * (f.h - desde.h) / 100 * marco.height / 2
+            const cx = (desde.x + desde.w / 2) / 100 * marco.width + ox * cos - oy * sen
+            const cy = (desde.y + desde.h / 2) / 100 * marco.height + ox * sen + oy * cos
+            f.x = limitar(cx / marco.width * 100 - f.w / 2, 0, 100 - f.w)
+            f.y = limitar(cy / marco.height * 100 - f.h / 2, 0, 100 - f.h)
+        } else {
+            f.x = limitar(desde.x + px / marco.width * 100, 0, 100 - f.w)
+            f.y = limitar(desde.y + py / marco.height * 100, 0, 100 - f.h)
+        }
+        medir(n, f)
+    })
+}
+
 for(const [tipo, nombre] of Object.entries(FORMAS)){
     const b = crear('button', '', `+ ${nombre}`)
     b.type = 'button'
@@ -375,8 +529,10 @@ for(const [tipo, nombre] of Object.entries(FORMAS)){
         const lista = diseno.formas[pantalla]
         if(lista.length >= MAX_FORMAS) return avisar(`Podés poner hasta ${MAX_FORMAS} formas por pantalla.`, true)
         if(Object.values(diseno.formas).flat().length >= MAX_TOTAL_FORMAS) return avisar(`Podés poner hasta ${MAX_TOTAL_FORMAS} formas en total.`, true)
-        const w = tipo === 'linea' ? 40 : tipo === 'circulo' ? 18 : 24, h = tipo === 'linea' ? 1.5 : 32
-        lista.push({ f: tipo, w, h, x: 8 + lista.length * 3, y: 20 + lista.length * 3, c: diseno.color, o: 80, frente: false, r: 0 })
+        const larga = [...CURVAS, 'linea'].includes(tipo)
+        const w = larga ? 40 : ['circulo', 'anillo', 'estrella'].includes(tipo) ? 18 : 24, h = tipo === 'linea' ? 1.5 : tipo === 'texto' ? 22 : 32
+        lista.push({ f: tipo, w, h, x: 8 + lista.length * 3, y: 20 + lista.length * 3, c: diseno.color, o: tipo === 'texto' || TRAZOS.includes(tipo) ? 100 : 80, frente: tipo === 'texto', r: 0,
+            ...(CURVAS.includes(tipo) ? { k: 50 } : {}), ...(TRAZOS.includes(tipo) ? { gr: 6 } : {}), ...(tipo === 'texto' ? { t: 'Tu texto' } : {}) })
         elegido = `forma:${lista.length - 1}`
         cambio()
     }
@@ -392,7 +548,11 @@ $('nombrePestana').oninput = () => { diseno.nombres[pantalla] = $('nombrePestana
 $('contenidoPestana').oninput = () => { diseno.contenido[pantalla] = $('contenidoPestana').value; cambio() }
 $('modoEditar').onclick = () => { probando = false; pintar() }
 $('modoProbar').onclick = () => { probando = true; elegido = null; pintar() }
-$('tamano').onchange = () => { diseno.pantallas[pantalla][elegido].t = Number($('tamano').value); cambio() }
+for(const c of ['s', 'an', 'al', 'k']) $(`el_${c}`).oninput = () => { diseno.pantallas[pantalla][elegido][c] = Number($(`el_${c}`).value); cambio() }
+$('degradarForma').onchange = () => { const f = formaElegida(); f.g = $('degradarForma').checked; f.c2 = f.c2 ?? diseno.color2; cambio() }
+for(const [control, campo] of [['color2Forma', 'c2'], ['curvaForma', 'k'], ['grosorForma', 'gr'], ['textoForma', 't']]){
+    $(control).oninput = () => { formaElegida()[campo] = ['k', 'gr'].includes(campo) ? Number($(control).value) : $(control).value; cambio() }
+}
 $('rotulo').oninput = () => { diseno.pantallas[pantalla][elegido].texto = $('rotulo').value; cambio() }
 $('ocultar').onclick = () => { diseno.pantallas[pantalla][elegido].v = false; elegido = null; cambio() }
 $('centrar').onclick = () => { diseno.pantallas[pantalla][elegido].x = 50; cambio() }
@@ -405,7 +565,7 @@ function llenarControles(){
 }
 for(const c of Object.keys(BASE)){
     $(c).addEventListener('input', () => {
-        diseno[c] = typeof BASE[c] === 'boolean' ? $(c).checked : $(c).value
+        diseno[c] = typeof BASE[c] === 'boolean' ? $(c).checked : typeof BASE[c] === 'number' ? Number($(c).value) : $(c).value
         if(c === 'menu'){
             for(const [id, [x, y]] of Object.entries({ servidor: [50, 80], ...ACOMODOS[diseno.menu] })) Object.assign(diseno.pantallas.inicio[id], { x, y })
         }
@@ -498,15 +658,18 @@ $('guardar').onclick = async () => {
         for(const [tipo, blob] of Object.entries(blobs)){
             await pedir(s, `/storage/v1/object/disenos/${s.id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': blob.type, 'x-upsert': 'true' }, body: blob })
         }
-        const { activas, nombres, contenido, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar } = diseno
+        const { activas, nombres, contenido, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, logoForma } = diseno
         // Solo se marcan como enviados los archivos que se subieron ahora.
         const subidos = Object.fromEntries(Object.keys(archivos).map(a => [a, !!blobs[a]]))
         // Las pestañas quitadas no se envían.
         const enUso = o => Object.fromEntries(Object.entries(o).filter(([p]) => activa(p)))
-        const pantallas = enUso(diseno.pantallas), formas = enUso(diseno.formas)
+        const formas = enUso(diseno.formas)
+        const porDefecto = { an: 100, al: 100, k: 0, r: 0, v: true }
+        const pantallas = Object.fromEntries(Object.entries(enUso(diseno.pantallas)).map(([p, els]) => [p,
+            Object.fromEntries(Object.entries(els).map(([id, g]) => [id, Object.fromEntries(Object.entries(g).filter(([c, v]) => porDefecto[c] !== v))]))]))
         await rpc(s, 'guardar_diseno', {
-            p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: diseno.botones, p_menu: diseno.menu, p_comentario: diseno.comentario,
-            p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar }
+            p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: ['redondeados', 'rectos', 'pildora'].includes(botones) ? botones : 'redondeados', p_menu: diseno.menu, p_comentario: diseno.comentario,
+            p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, logoForma }
         })
         avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
     } catch(err){
@@ -533,7 +696,7 @@ async function verCliente(id){
     const d = panel?.disenos.find(x => x.user_id === id)
     if(!d) return avisar('No se encontró ese diseño.', true)
     abrirChat(id, `Chat con ${d.cliente}`)
-    diseno = limpiar({ ...d.datos, nombre: d.nombre, color: d.color, fondo: d.fondo, texto: d.texto, botones: d.botones, menu: d.menu, comentario: d.comentario })
+    diseno = limpiar({ ...d.datos, nombre: d.nombre, color: d.color, fondo: d.fondo, texto: d.texto, botones: d.datos?.botones || d.botones, menu: d.menu, comentario: d.comentario })
     pintar()
     const resumen = $('datosCliente')
     resumen.hidden = false
