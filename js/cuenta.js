@@ -136,6 +136,21 @@ function botonDiscord(pedido, numero){
 $('cerrarDiscord').onclick = () => $('ventanaDiscord').close()
 $('irDiscord').onclick = () => $('ventanaDiscord').close()
 
+function botonCancelar(pedido, numero){
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = 'Cancelar pedido'
+    b.onclick = () => {
+        if(!confirm(`¿Cancelar tu pedido ${numero}? Si ya lo estás pagando, no lo canceles.`)) return
+        accion(b, async () => {
+            await api('/rest/v1/rpc/cancelar_pedido', { metodo: 'POST', cuerpo: { p_pedido: pedido.id } })
+            await cargarPanel()
+            avisar('Pedido cancelado.')
+        })
+    }
+    return b
+}
+
 function pintarPedidos(){
     lista('listaPedidos', pedidosActuales.map((p, i) => {
         // Cada cuenta numera sus pedidos desde 1; la referencia es el número único de la base.
@@ -143,7 +158,7 @@ function pintarPedidos(){
         const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000
         const li = item(`Pedido ${numero} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
             `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''} · ref. ${p.id}`)
-        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p), ' ', botonDiscord(p, numero))
+        if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p), ' ', botonDiscord(p, numero), ' ', botonCancelar(p, numero))
         return li
     }), 'Todavía no hiciste pedidos.')
 }

@@ -47,6 +47,9 @@ const ARCHIVOS = { fondo: 'archivoFondo', boton: 'archivoBoton', logo: 'archivoL
 let diseno, pantalla = 'inicio', elegido = null, probando = false, ajeno = false
 const blobs = {}, urls = {}
 
+const FORMAS = { rectangulo: 'Rectángulo', redondeado: 'Redondeado', circulo: 'Círculo', triangulo: 'Triángulo', rombo: 'Rombo', linea: 'Línea' }
+const MAX_FORMAS = 10
+
 /** Acepta solo valores conocidos: un diseño guardado nunca puede meter nada raro en la página. */
 function limpiar(origen = {}){
     const d = { pantallas: {}, archivos: {} }
@@ -63,6 +66,15 @@ function limpiar(origen = {}){
             d.pantallas[p][id] = { x: n(g.x, 0, 100, base.x), y: n(g.y, 0, 100, base.y), t: [1, 2, 3].includes(g.t) ? g.t : base.t,
                 v: g.v !== false, texto: typeof g.texto === 'string' ? g.texto.slice(0, 20) : base.texto }
         }
+    }
+    d.formas = {}
+    for(const p of Object.keys(ELEMENTOS)){
+        const lista = Array.isArray(origen.formas?.[p]) ? origen.formas[p].slice(0, MAX_FORMAS) : []
+        d.formas[p] = lista.filter(f => Object.hasOwn(FORMAS, f?.f)).map(f => {
+            const w = n(f.w, 2, 100, 20), h = n(f.h, 1, 100, 20)
+            return { f: f.f, w, h, x: n(f.x, 0, 100 - w, 0), y: n(f.y, 0, 100 - h, 0),
+                c: /^#[0-9a-f]{6}$/.test(f.c) ? f.c : d.color, o: n(f.o, 10, 100, 80), frente: f.frente === true }
+        })
     }
     for(const a of Object.keys(ARCHIVOS)) d.archivos[a] = origen.archivos?.[a] === true
     return d
@@ -114,6 +126,26 @@ function nodo(id){
     return n
 }
 
+const formaElegida = () => elegido?.startsWith('forma:') ? diseno.formas[pantalla][Number(elegido.slice(6))] : null
+
+function medir(n, f){
+    Object.assign(n.style, { left: `${f.x}%`, top: `${f.y}%`, width: `${f.w}%`, height: `${f.h}%` })
+}
+
+function nodoForma(f, i){
+    const n = crear('div', 'forma'), relleno = crear('div', `relleno ${f.f}`)
+    n.dataset.id = `forma:${i}`
+    relleno.style.backgroundColor = f.c
+    relleno.style.opacity = f.o / 100
+    n.append(relleno)
+    medir(n, f)
+    if(elegido === n.dataset.id){
+        n.classList.add('marcado')
+        if(!probando && !ajeno) n.append(crear('span', 'asa'))
+    }
+    return n
+}
+
 /** El punto de anclaje acompaña a la posición: así nada se sale de la pantalla. */
 function ubicar(n, g){
     n.style.left = `${g.x}%`
@@ -130,16 +162,27 @@ function pintar(){
     const video = $('vistaVideo')
     video.hidden = !(fondo === 'video' && urls.video)
     if(!video.hidden && video.src !== urls.video){ video.src = urls.video; video.play().catch(() => {}) }
-    $('capa').replaceChildren(...Object.keys(ELEMENTOS[pantalla]).filter(id => diseno.pantallas[pantalla][id].v).map(nodo))
+    const formas = diseno.formas[pantalla].map((f, i) => [f.frente, nodoForma(f, i)])
+    $('capa').replaceChildren(
+        ...formas.filter(f => !f[0]).map(f => f[1]),
+        ...Object.keys(ELEMENTOS[pantalla]).filter(id => diseno.pantallas[pantalla][id].v).map(nodo),
+        ...formas.filter(f => f[0]).map(f => f[1]))
 
     for(const b of $('pantallas').children) b.classList.toggle('activa', b.dataset.pantalla === pantalla)
     $('modoEditar').classList.toggle('activa', !probando)
     $('modoProbar').classList.toggle('activa', probando)
 
-    const g = elegido && diseno.pantallas[pantalla][elegido]
+    const forma = formaElegida()
+    const g = elegido && !forma && diseno.pantallas[pantalla][elegido]
     $('elemento').hidden = probando || ajeno
-    $('elegido').textContent = g ? ELEMENTOS[pantalla][elegido].nombre : 'ninguno'
-    $('sinElegir').hidden = !!g
+    $('elegido').textContent = forma ? FORMAS[forma.f] : g ? ELEMENTOS[pantalla][elegido].nombre : 'ninguno'
+    $('sinElegir').hidden = !!(g || forma)
+    $('opcionesForma').hidden = !forma
+    if(forma){
+        $('colorForma').value = forma.c
+        $('opacidad').value = forma.o
+        $('alFrente').textContent = forma.frente ? 'Mandar atrás' : 'Traer al frente'
+    }
     $('opcionesElemento').hidden = !g
     if(g){
         $('tamano').value = g.t
@@ -177,8 +220,11 @@ function jugar(){
 
 // Arrastrar (modo editar) o tocar (modo probar).
 $('capa').addEventListener('pointerdown', ev => {
-    const n = ev.target.closest('.el')
-    if(!n) return
+    const n = ev.target.closest('.el, .forma')
+    if(!n){
+        if(elegido && !probando){ elegido = null; pintar() }
+        return
+    }
     const id = n.dataset.id
     if(probando){
         const base = ELEMENTOS[pantalla][id]
@@ -190,8 +236,9 @@ $('capa').addEventListener('pointerdown', ev => {
     }
     ev.preventDefault()
     elegido = id
-    for(const o of $('capa').children) o.classList.toggle('marcado', o === n)
     if(ajeno) return
+    if(id.startsWith('forma:')) return arrastrarForma(ev)
+    for(const o of $('capa').children) o.classList.toggle('marcado', o === n)
     const g = diseno.pantallas[pantalla][id]
     const marco = $('capa').getBoundingClientRect(), caja = n.getBoundingClientRect()
     const dx = ev.clientX - caja.left, dy = ev.clientY - caja.top
@@ -213,6 +260,55 @@ $('capa').addEventListener('pointerdown', ev => {
     window.addEventListener('pointerup', soltar)
     window.addEventListener('pointercancel', soltar)
 })
+
+/** Mueve la forma, o la estira si se agarró de la esquina. */
+function arrastrarForma(ev){
+    const estirar = ev.target.classList.contains('asa')
+    const f = formaElegida()
+    pintar()
+    const n = $('capa').querySelector(`[data-id="${elegido}"]`)
+    const marco = $('capa').getBoundingClientRect()
+    const desde = { px: ev.clientX, py: ev.clientY, x: f.x, y: f.y, w: f.w, h: f.h }
+    const limitar = (v, min, max) => Math.round(Math.min(max, Math.max(min, v)) * 10) / 10
+    const mover = m => {
+        const dx = (m.clientX - desde.px) / marco.width * 100, dy = (m.clientY - desde.py) / marco.height * 100
+        if(estirar){
+            f.w = limitar(desde.w + dx, 2, 100 - f.x)
+            f.h = limitar(desde.h + dy, 1, 100 - f.y)
+        } else {
+            f.x = limitar(desde.x + dx, 0, 100 - f.w)
+            f.y = limitar(desde.y + dy, 0, 100 - f.h)
+        }
+        medir(n, f)
+    }
+    const soltar = () => {
+        window.removeEventListener('pointermove', mover)
+        window.removeEventListener('pointerup', soltar)
+        window.removeEventListener('pointercancel', soltar)
+        cambio()
+    }
+    window.addEventListener('pointermove', mover)
+    window.addEventListener('pointerup', soltar)
+    window.addEventListener('pointercancel', soltar)
+}
+
+for(const [tipo, nombre] of Object.entries(FORMAS)){
+    const b = crear('button', '', `+ ${nombre}`)
+    b.type = 'button'
+    b.onclick = () => {
+        const lista = diseno.formas[pantalla]
+        if(lista.length >= MAX_FORMAS) return avisar(`Podés poner hasta ${MAX_FORMAS} formas por pantalla.`, true)
+        const w = tipo === 'linea' ? 40 : tipo === 'circulo' ? 18 : 24, h = tipo === 'linea' ? 1.5 : 32
+        lista.push({ f: tipo, w, h, x: 8 + lista.length * 3, y: 20 + lista.length * 3, c: diseno.color, o: 80, frente: false })
+        elegido = `forma:${lista.length - 1}`
+        cambio()
+    }
+    $('agregarForma').append(b)
+}
+$('colorForma').oninput = () => { formaElegida().c = $('colorForma').value; cambio() }
+$('opacidad').oninput = () => { formaElegida().o = Number($('opacidad').value); cambio() }
+$('alFrente').onclick = () => { const f = formaElegida(); f.frente = !f.frente; cambio() }
+$('borrarForma').onclick = () => { diseno.formas[pantalla].splice(Number(elegido.slice(6)), 1); elegido = null; cambio() }
 
 for(const [p, nombre] of Object.entries(PANTALLAS)){
     const b = crear('button', '', nombre)
@@ -329,12 +425,12 @@ $('guardar').onclick = async () => {
         for(const [tipo, blob] of Object.entries(blobs)){
             await pedir(s, `/storage/v1/object/disenos/${s.id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': blob.type, 'x-upsert': 'true' }, body: blob })
         }
-        const { pantallas, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar } = diseno
+        const { pantallas, formas, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar } = diseno
         // Solo se marcan como enviados los archivos que se subieron ahora.
         const subidos = Object.fromEntries(Object.keys(archivos).map(a => [a, !!blobs[a]]))
         await rpc(s, 'guardar_diseno', {
             p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: diseno.botones, p_menu: diseno.menu, p_comentario: diseno.comentario,
-            p_datos: { pantallas, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar }
+            p_datos: { pantallas, formas, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar }
         })
         avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
     } catch(err){
