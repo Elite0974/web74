@@ -11,11 +11,12 @@
 <link rel="stylesheet" href="estilos.css">
 <link rel="stylesheet" href="disenar.css">
 </head>
-<body>
+<body class="estudio">
 <main>
   <p class="volver"><a href="./">← Volver al inicio</a> · <a href="cuenta.html">Mi cuenta</a></p>
   <h1 id="titulo">Diseñá tu launcher</h1>
   <p class="lead" id="ayuda">Arrastrá los botones adonde quieras. Con «Probar» los botones funcionan como en el launcher.</p>
+  <div class="lienzo">
   <p id="aviso" class="aviso" role="status" hidden></p>
 
   <div class="barra">
@@ -35,6 +36,9 @@
     <video id="vistaVideo" muted loop autoplay playsinline hidden></video>
     <div id="capa"></div>
   </div>
+  </div>
+
+  <div class="lateral">
 
   <section class="caja" id="elemento">
     <h3>Elemento elegido: <span id="elegido">ninguno</span></h3>
@@ -106,6 +110,7 @@
   <section class="caja" id="datosCliente" hidden></section>
   <section class="caja chat" id="chat" hidden></section>
   <p class="nota" id="chatSinSesion" hidden>¿Dudas sobre el diseño? <a href="cuenta.html">Iniciá sesión</a> y vas a poder escribirnos acá.</p>
+  </div>
 </main>
 <script src="js/config.js"></script>
 <script src="js/visita.js"></script>

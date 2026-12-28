@@ -13,7 +13,6 @@ body.inicio main { max-width:1160px; padding-top:8px; }
 .presentacion p { color:var(--muted); max-width:34ch; margin-top:18px; font-size:1.1rem; }
 .escena { perspective:1400px; }
 .ventana-demo { --dx:0px; --dy:0px; --escala:1; position:relative; z-index:1; border:1px solid #4a3a1c; border-radius:14px; overflow:hidden; background:#15151b; box-shadow:0 40px 80px #000b; transform:rotateY(-18deg) rotateX(6deg) scale(.94); transition:transform .65s cubic-bezier(.2,.7,.2,1), box-shadow .65s; animation:llegar .8s cubic-bezier(.2,.7,.2,1) backwards; }
-.portada:has(.btn:hover) .ventana-demo { transform:rotateY(-9deg) rotateX(3deg) scale(.98); }
 .demo-barra { display:flex; gap:6px; padding:9px 12px; }
 .demo-barra i { width:9px; height:9px; border-radius:50%; background:#4a4a55; }
 .demo-pantalla { position:relative; aspect-ratio:16/9; container-type:inline-size; }
@@ -24,7 +23,8 @@ body.inicio main { max-width:1160px; padding-top:8px; }
 .demo-menu { bottom:7%; left:0; right:0; display:flex; justify-content:center; gap:1em; }
 .demo-menu i { font-style:normal; padding:.45em 1.1em; border:2px solid var(--gold); border-radius:.6em; background:#15151bd9; }
 .demo-forma { width:14%; aspect-ratio:1; right:8%; top:30%; background:var(--gold); opacity:.8; rotate:18deg; border-radius:.5em; }
-.abriendo .ventana-demo { z-index:20; transform:translate(var(--dx),var(--dy)) scale(var(--escala)); box-shadow:0 0 0 100vmax #0b0b0e; }
+.ventana-demo.expandida { position:fixed; z-index:50; display:flex; flex-direction:column; margin:0; transform:none; animation:none; transition:none; box-shadow:0 30px 80px #000c; }
+.expandida .demo-pantalla { flex:1; aspect-ratio:auto; }
 .abriendo .presentacion, .abriendo .menu { opacity:0; transition:opacity .3s; }
 @keyframes llegar { from { opacity:0; transform:rotateY(-30deg) rotateX(10deg) translateZ(-500px); } }
 .probar, .precios-final { padding-top:96px; scroll-margin-top:12px; }
@@ -53,8 +53,3 @@ footer a { margin:0 10px; }
   html { scroll-behavior:auto; }
   .ventana-demo { animation:none; transition:none; }
 }
-/* La ventana de muestra es la misma que la del diseñador: el navegador la estira de una página a la otra. */
-@view-transition { navigation:auto; }
-.ventana-demo { view-transition-name:launcher; }
-::view-transition-group(launcher) { animation-duration:.7s; animation-timing-function:cubic-bezier(.2,.7,.2,1); }
-@media (prefers-reduced-motion:reduce){ ::view-transition-group(*) { animation:none; } }

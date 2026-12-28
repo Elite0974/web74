@@ -57,12 +57,29 @@ input[type=file] { font-size:.85rem; }
 #gestion .ancho { flex:1; min-width:220px; }
 #opcionRotar { max-width:320px; margin-top:8px; }
 .contenido { white-space:pre-wrap; overflow-wrap:anywhere; }
-/* La vista previa nace de la ventana de la portada. */
-@view-transition { navigation:auto; }
-.vista { view-transition-name:launcher; }
-::view-transition-group(launcher) { animation-duration:.7s; animation-timing-function:cubic-bezier(.2,.7,.2,1); }
-@media (prefers-reduced-motion:reduce){ ::view-transition-group(*) { animation:none; } }
 main { max-width:1100px; padding-top:20px; }
 main > h1 { font-size:2rem; margin-top:0; }
 main > .volver { margin-bottom:4px; }
 .caja, .disenador, .chat { max-width:900px; margin-left:auto; margin-right:auto; }
+
+/* Modo diseñador a pantalla completa. */
+@media (min-width:900px){
+  body.estudio { height:100vh; overflow:hidden; }
+  .estudio main { display:grid; grid-template-columns:minmax(0,1fr) 360px; grid-template-rows:auto minmax(0,1fr); gap:0 16px; max-width:none; height:100vh; padding:10px 16px 0; }
+  .estudio main > .volver { grid-column:2; grid-row:1; align-self:center; text-align:right; margin:0; }
+  .estudio main > h1 { grid-column:1; grid-row:1; text-align:left; font-size:1.4rem; margin:0; }
+  .estudio main > .lead { display:none; }
+  .lienzo { grid-column:1; grid-row:2; min-height:0; overflow-y:auto; padding-bottom:12px; }
+  .lateral { grid-column:2; grid-row:2; min-height:0; overflow-y:auto; padding:0 4px 24px 0; }
+  .lienzo .barra { margin-top:8px; }
+  .lienzo .vista { width:min(100%, calc((100vh - 200px) * 16 / 9)); min-width:420px; margin:10px auto 0; }
+  .lateral .caja { margin-top:0; margin-bottom:12px; padding:16px; }
+}
+/* Entrada después de que la ventana de la portada ocupa la pantalla. */
+.llegando .vista { animation:entrar-lienzo .45s cubic-bezier(.2,.7,.2,1) backwards; }
+.llegando .lateral { animation:entrar-lado .45s cubic-bezier(.2,.7,.2,1) backwards; }
+.llegando .barra, .llegando main > h1 { animation:aparecer .45s ease-out backwards; }
+@keyframes entrar-lienzo { from { transform:scale(1.18); } }
+@keyframes entrar-lado { from { transform:translateX(100%); opacity:0; } }
+@keyframes aparecer { from { opacity:0; } }
+.estudio .lateral, .estudio .lienzo { scrollbar-width:thin; scrollbar-color:#34343d transparent; }
