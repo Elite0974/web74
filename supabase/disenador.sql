@@ -27,8 +27,8 @@ grant execute on function public.guardar_diseno(text, text, text, text, text, te
 
 -- Archivos de cada diseño: carpeta privada, 4 nombres fijos por cuenta y 20 MB por archivo como máximo.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('disenos', 'disenos', false, 20971520, array['image/webp', 'image/png', 'video/mp4', 'video/webm'])
-on conflict (id) do nothing;
+values ('disenos', 'disenos', false, 20971520, array['image/webp', 'image/png', 'video/mp4', 'video/webm', 'audio/wav'])
+on conflict (id) do update set allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists diseno_ver on storage.objects;
 drop policy if exists diseno_subir on storage.objects;
@@ -36,10 +36,10 @@ drop policy if exists diseno_cambiar on storage.objects;
 create policy diseno_ver on storage.objects for select to authenticated
     using (bucket_id = 'disenos' and (split_part(name, '/', 1) = auth.uid()::text or public.es_dueno()));
 create policy diseno_subir on storage.objects for insert to authenticated
-    with check (bucket_id = 'disenos' and name in (auth.uid()::text || '/fondo', auth.uid()::text || '/boton', auth.uid()::text || '/logo', auth.uid()::text || '/video'));
+    with check (bucket_id = 'disenos' and name in (auth.uid()::text || '/fondo', auth.uid()::text || '/boton', auth.uid()::text || '/logo', auth.uid()::text || '/video', auth.uid()::text || '/sonido', auth.uid()::text || '/sonidojugar'));
 create policy diseno_cambiar on storage.objects for update to authenticated
     using (bucket_id = 'disenos' and split_part(name, '/', 1) = auth.uid()::text)
-    with check (bucket_id = 'disenos' and name in (auth.uid()::text || '/fondo', auth.uid()::text || '/boton', auth.uid()::text || '/logo', auth.uid()::text || '/video'));
+    with check (bucket_id = 'disenos' and name in (auth.uid()::text || '/fondo', auth.uid()::text || '/boton', auth.uid()::text || '/logo', auth.uid()::text || '/video', auth.uid()::text || '/sonido', auth.uid()::text || '/sonidojugar'));
 
 create or replace function public.panel_dueno() returns json
 language plpgsql security definer set search_path = '' as $$

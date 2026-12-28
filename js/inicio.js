@@ -3,6 +3,17 @@
 ;(() => {
     const demo = document.getElementById('demo')
     let copia = null
+    // Si ya armó un diseño, la ventanita muestra ese en lugar del de ejemplo.
+    function mostrarDiseno(){
+        if(!localStorage.getItem('diseno74')) return
+        demo.querySelector('iframe')?.remove()
+        const marco = document.createElement('iframe')
+        marco.src = 'disenar.html?mini'
+        marco.tabIndex = -1
+        marco.title = 'Tu diseño'
+        demo.querySelector('.demo-pantalla').append(marco)
+    }
+    mostrarDiseno()
     for(const enlace of document.querySelectorAll('[data-abrir]')){
         enlace.addEventListener('click', ev => {
             if(ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return
@@ -25,7 +36,8 @@
         })
     }
     // Al volver con "Atrás" la portada tiene que estar como antes.
-    window.addEventListener('pageshow', () => {
+    window.addEventListener('pageshow', ev => {
+        if(ev.persisted) mostrarDiseno()
         copia?.remove()
         copia = null
         demo.style.visibility = ''

@@ -53,6 +53,7 @@
       <button type="button" id="ocultar">Ocultar</button>
       <button type="button" id="centrar">Centrar a lo ancho</button>
     </div>
+    <label id="opcionLetra" hidden>Letra de este texto <select id="letraPropia"><option value="">La general</option><option value="moderna">Moderna</option><option value="pixel">Píxel (estilo juego)</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option><option value="impacto">Impacto</option><option value="redonda">Redonda</option><option value="divertida">Divertida</option><option value="manuscrita">Manuscrita</option></select></label>
     <div class="formatos" id="formatos" hidden role="group" aria-label="Formato del texto">
       <button type="button" id="formato_fn" title="Negrita"><b>N</b></button>
       <button type="button" id="formato_cu" title="Cursiva"><i>C</i></button>
@@ -87,7 +88,7 @@
       </div>
       <div class="fila">
         <label>Acomodo inicial <select id="menu"><option value="abajo">Menú abajo</option><option value="izquierda">Menú a la izquierda</option><option value="centro">Menú en el centro</option></select></label>
-        <label>Letra <select id="letra"><option value="moderna">Moderna</option><option value="pixel">Píxel (estilo juego)</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option><option value="impacto">Impacto</option><option value="redonda">Redonda</option><option value="divertida">Divertida</option><option value="manuscrita">Manuscrita</option></select></label>
+        <label>Letra general <select id="letra"><option value="moderna">Moderna</option><option value="pixel">Píxel (estilo juego)</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option><option value="impacto">Impacto</option><option value="redonda">Redonda</option><option value="divertida">Divertida</option><option value="manuscrita">Manuscrita</option></select></label>
       </div>
       <div class="fila">
         <label>Segundo color del degradado <input id="color2" type="color" value="#ff6a3d"></label>
@@ -116,6 +117,15 @@
     </section>
 
     <section class="caja">
+      <h3>Sonidos de botones</h3>
+      <p class="nota">Subí un MP3 o MP4. Del video se usa solo el audio, hasta 3 segundos.</p>
+      <label>Al tocar un botón <input id="archivoSonido" type="file" accept=".mp3,.mp4,.m4a,audio/mpeg,audio/mp4,video/mp4"></label>
+      <div class="fila" id="fila_sonido" hidden><button type="button" id="oir_sonido">▶ Escuchar</button> <button type="button" id="quitar_sonido">Quitar</button></div>
+      <label>Al apretar JUGAR (opcional) <input id="archivoSonidoJugar" type="file" accept=".mp3,.mp4,.m4a,audio/mpeg,audio/mp4,video/mp4"></label>
+      <div class="fila" id="fila_sonidojugar" hidden><button type="button" id="oir_sonidojugar">▶ Escuchar</button> <button type="button" id="quitar_sonidojugar">Quitar</button></div>
+    </section>
+
+    <section class="caja">
       <h3>Detalles</h3>
       <label class="tilde"><input type="checkbox" id="sonido" checked> Sonido al tocar botones</label>
       <label class="tilde"><input type="checkbox" id="musica"> Música de fondo</label>
@@ -124,7 +134,7 @@
     </section>
 
     <button type="button" class="btn" id="guardar">Enviar mi diseño</button>
-    <p class="nota">Las imágenes y el video no quedan guardados si salís de la página: iniciá sesión antes de elegirlos.</p>
+    <p class="nota">Tu diseño y tus archivos quedan guardados en este navegador.</p>
     <p class="nota" id="sinSesion" hidden>Para enviarlo, <a href="cuenta.html">iniciá sesión</a> y volvé.</p>
     <p><button type="button" id="empezar">Empezar de cero</button></p>
   </div>

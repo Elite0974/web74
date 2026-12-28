@@ -126,3 +126,17 @@ main > .volver { margin-bottom:4px; }
 .rotar.arriba { top:-26px; } .rotar.abajo { bottom:-26px; transform:rotate(180deg); }
 .rotar.der { right:-24px; } .rotar.izq { left:-24px; }
 .tex-letradeg .boton-vista { background:linear-gradient(var(--v-angulo),var(--v-color),var(--v-color2)); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; }
+body.mini { margin:0; overflow:hidden; background:#15151b; }
+.mini main { display:block; margin:0; padding:0; max-width:none; height:100vh; }
+.mini main > :not(.lienzo), .mini .lateral, .mini .lienzo > :not(.vista) { display:none; }
+.mini .lienzo { display:block; margin:0; padding:0; overflow:hidden; }
+.mini .lienzo .vista { width:100vw; min-width:0; height:100vh; aspect-ratio:auto; margin:0; border:0; border-radius:0; }
+/* Letra propia de un elemento: le gana a la general. */
+.vista .el > .letra-moderna, .vista .curvo text.letra-moderna { font-family:'Mulish',system-ui,sans-serif; }
+.vista .el > .letra-pixel, .vista .curvo text.letra-pixel { font-family:'Pixelify',monospace; }
+.vista .el > .letra-bloques, .vista .curvo text.letra-bloques { font-family:Consolas,"Courier New",monospace; }
+.vista .el > .letra-clasica, .vista .curvo text.letra-clasica { font-family:Georgia,serif; }
+.vista .el > .letra-impacto, .vista .curvo text.letra-impacto { font-family:Impact,"Arial Black",sans-serif; }
+.vista .el > .letra-divertida, .vista .curvo text.letra-divertida { font-family:"Comic Sans MS","Comic Neue",cursive; }
+.vista .el > .letra-redonda, .vista .curvo text.letra-redonda { font-family:"Trebuchet MS",Verdana,sans-serif; }
+.vista .el > .letra-manuscrita, .vista .curvo text.letra-manuscrita { font-family:"Segoe Script","Brush Script MT",cursive; }

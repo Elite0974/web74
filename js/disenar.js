@@ -55,7 +55,9 @@ const LISTAS = { menu: ['abajo', 'izquierda', 'centro'],
     tipoFondo: ['color', 'degradado', 'ladrillos', 'tierra', 'piedra', 'madera', 'cuadricula', 'imagen', 'video'] }
 const BASE = { nombre: '', color: '#ffcd64', color2: '#ff6a3d', angulo: 135, brillo: 60, fondo: '#15151b', texto: '#f2f2f4', botones: 'redondeados', menu: 'abajo', comentario: '',
     letra: 'moderna', textura: 'lisa', animacion: 'hundir', logoForma: 'redondeado', tipoFondo: 'color', sonido: true, musica: false, ocultarAlJugar: true }
-const ARCHIVOS = { fondo: 'archivoFondo', boton: 'archivoBoton', logo: 'archivoLogo', video: 'archivoVideo' }
+const ARCHIVOS = { fondo: 'archivoFondo', boton: 'archivoBoton', logo: 'archivoLogo', video: 'archivoVideo', sonido: 'archivoSonido', sonidojugar: 'archivoSonidoJugar' }
+const SONIDOS = ['sonido', 'sonidojugar']
+const MAX_SEGUNDOS = 3
 
 let diseno, pantalla = 'inicio', elegido = null, probando = false, ajeno = false
 const blobs = {}, urls = {}
@@ -76,9 +78,12 @@ const disponible = id => { const ir = ELEMENTOS[pantalla][id].ir; return !ir || 
 const FORMATOS = ['fn', 'cu', 'su', 'ta', 'ma']
 function copiarFormato(destino, origen){
     for(const f of FORMATOS) if(typeof origen[f] === 'boolean') destino[f] = origen[f]
+    // l es la letra propia; sin ella se usa la general.
+    if(LISTAS.letra.includes(origen.l)) destino.l = origen.l
     return destino
 }
 function formatear(n, g){
+    if(g.l) n.classList.add(`letra-${g.l}`)
     if(typeof g.fn === 'boolean') n.style.fontWeight = g.fn ? '800' : '400'
     if(g.cu) n.style.fontStyle = 'italic'
     if(g.su || g.ta) n.style.textDecorationLine = [g.su && 'underline', g.ta && 'line-through'].filter(Boolean).join(' ')
@@ -354,8 +359,9 @@ function pintar(){
         if(document.activeElement !== $('rotulo')) $('rotulo').value = g.texto
     }
     const conTexto = forma ? forma.f === 'texto' : !!g && ELEMENTOS[pantalla][elegido].tipo !== 'logo'
-    $('formatos').hidden = !conTexto
+    $('formatos').hidden = $('opcionLetra').hidden = !conTexto
     if(conTexto){
+        $('letraPropia').value = (forma || g).l ?? ''
         const tipo = forma ? 'texto' : ELEMENTOS[pantalla][elegido].tipo
         for(const f of FORMATOS) $(`formato_${f}`).classList.toggle('activa', f === 'fn' ? (forma || g).fn ?? negritaInicial(tipo) : !!(forma || g)[f])
     }
@@ -425,8 +431,22 @@ function pintarPestanas(){
     }
 }
 
+const audio = () => audio.ctx || (audio.ctx = new AudioContext())
+
+/** El sonido propio del botón (JUGAR puede tener el suyo) o, si no hay, el de muestra. */
+async function sonar(principal){
+    const tipo = principal && blobs.sonidojugar ? 'sonidojugar' : 'sonido'
+    if(!blobs[tipo]) return pitido()
+    try {
+        const fuente = audio().createBufferSource()
+        fuente.buffer = await audio().decodeAudioData(await blobs[tipo].arrayBuffer())
+        fuente.connect(audio().destination)
+        fuente.start()
+    } catch(err){ pitido() }
+}
+
 function pitido(){
-    const ctx = pitido.ctx || (pitido.ctx = new AudioContext())
+    const ctx = audio()
     const o = ctx.createOscillator(), g = ctx.createGain()
     o.type = 'triangle'; o.frequency.value = 520
     g.gain.setValueAtTime(.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .09)
@@ -486,7 +506,7 @@ $('capa').addEventListener('pointerdown', ev => {
     if(probando){
         const base = ELEMENTOS[pantalla][id]
         if(!base || !esBoton(base.tipo)) return
-        if(diseno.sonido) pitido()
+        if(diseno.sonido) sonar(base.tipo === 'principal')
         // La muestra se ve aunque el sistema tenga las animaciones apagadas: es lo que se está eligiendo.
         animar(n)
         setTimeout(() => {
@@ -634,6 +654,12 @@ for(const f of FORMATOS) $(`formato_${f}`).onclick = () => {
     o[f] = !(f === 'fn' ? o.fn ?? negritaInicial(tipo) : o[f])
     cambio()
 }
+$('letraPropia').oninput = () => {
+    const o = formaElegida() || diseno.pantallas[pantalla][elegido]
+    if($('letraPropia').value) o.l = $('letraPropia').value
+    else delete o.l
+    cambio()
+}
 for(const c of ['s', 'an', 'al', 'k']) $(`el_${c}`).oninput = () => { diseno.pantallas[pantalla][elegido][c] = Number($(`el_${c}`).value); cambio() }
 $('degradarForma').onchange = () => { const f = formaElegida(); f.g = $('degradarForma').checked; f.c2 = f.c2 ?? diseno.color2; cambio() }
 for(const [control, campo] of [['color2Forma', 'c2'], ['curvaForma', 'k'], ['grosorForma', 'gr'], ['textoForma', 't']]){
@@ -665,8 +691,32 @@ for(const c of Object.keys(BASE)){
     })
 }
 
+/** De un MP3 o MP4 se toma solo el audio: mono, hasta 3 segundos, guardado como WAV. */
+async function soloAudio(archivo){
+    if(!/\.(mp3|mp4|m4a)$/i.test(archivo.name) || archivo.size > 20 * 1024 * 1024) throw new Error('El sonido tiene que ser un MP3 o MP4 de hasta 20 MB.')
+    let original
+    try { original = await audio().decodeAudioData(await archivo.arrayBuffer()) }
+    catch(err){ throw new Error('No se encontró audio en ese archivo.') }
+    const frecuencia = 22050, muestras = Math.ceil(Math.min(original.duration, MAX_SEGUNDOS) * frecuencia)
+    const mezcla = new OfflineAudioContext(1, muestras, frecuencia)
+    const fuente = mezcla.createBufferSource()
+    fuente.buffer = original
+    fuente.connect(mezcla.destination)
+    fuente.start()
+    const datos = (await mezcla.startRendering()).getChannelData(0)
+    const wav = new DataView(new ArrayBuffer(44 + datos.length * 2))
+    const texto = (pos, t) => [...t].forEach((c, i) => wav.setUint8(pos + i, c.charCodeAt(0)))
+    texto(0, 'RIFF'); wav.setUint32(4, 36 + datos.length * 2, true); texto(8, 'WAVE')
+    texto(12, 'fmt '); wav.setUint32(16, 16, true); wav.setUint16(20, 1, true); wav.setUint16(22, 1, true)
+    wav.setUint32(24, frecuencia, true); wav.setUint32(28, frecuencia * 2, true); wav.setUint16(32, 2, true); wav.setUint16(34, 16, true)
+    texto(36, 'data'); wav.setUint32(40, datos.length * 2, true)
+    datos.forEach((v, i) => wav.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true))
+    return new Blob([wav], { type: 'audio/wav' })
+}
+
 /** Las imágenes se vuelven a dibujar en WEBP; el video se usa tal cual, con límite de peso. */
 async function preparar(tipo, archivo){
+    if(SONIDOS.includes(tipo)) return soloAudio(archivo)
     if(tipo === 'video'){
         if(!['video/mp4', 'video/webm'].includes(archivo.type) || archivo.size > 20 * 1024 * 1024) throw new Error('El video tiene que ser MP4 o WEBM de hasta 20 MB.')
         return archivo
@@ -684,6 +734,48 @@ async function preparar(tipo, archivo){
     return new Promise(r => lienzo.toBlob(r, 'image/webp', 0.85))
 }
 
+/** Los archivos elegidos quedan en este navegador (IndexedDB), así siguen al volver y en la portada. */
+function almacen(modo, accion){
+    return new Promise((listo, mal) => {
+        const pedido = indexedDB.open('diseno74', 1)
+        pedido.onupgradeneeded = () => pedido.result.createObjectStore('archivos')
+        pedido.onerror = () => mal(pedido.error)
+        pedido.onsuccess = () => {
+            const base = pedido.result, t = base.transaction('archivos', modo)
+            const r = accion(t.objectStore('archivos'))
+            t.oncomplete = () => { base.close(); listo(r?.result) }
+            t.onerror = () => { base.close(); mal(t.error) }
+        }
+    })
+}
+
+async function recuperarArchivos(){
+    for(const tipo of Object.keys(ARCHIVOS)){
+        const blob = await almacen('readonly', a => a.get(tipo))
+        if(!blob) continue
+        usarArchivo(tipo, blob)
+        diseno.archivos[tipo] = true
+    }
+    pintar()
+    pintarSonidos()
+}
+
+function pintarSonidos(){
+    for(const t of SONIDOS) $(`fila_${t}`).hidden = !blobs[t]
+}
+
+for(const tipo of SONIDOS){
+    $(`oir_${tipo}`).onclick = () => sonar(tipo === 'sonidojugar')
+    $(`quitar_${tipo}`).onclick = () => {
+        delete blobs[tipo]
+        diseno.archivos[tipo] = false
+        $(ARCHIVOS[tipo]).value = ''
+        almacen('readwrite', a => a.delete(tipo)).catch(() => {})
+        pintarSonidos()
+        guardarBorrador()
+    }
+}
+
 function usarArchivo(tipo, blob){
     blobs[tipo] = blob
     if(urls[tipo]) URL.revokeObjectURL(urls[tipo])
@@ -695,8 +787,15 @@ for(const [tipo, control] of Object.entries(ARCHIVOS)){
         const archivo = $(control).files[0]
         if(!archivo) return
         try {
-            usarArchivo(tipo, await preparar(tipo, archivo))
+            const listo = await preparar(tipo, archivo)
+            usarArchivo(tipo, listo)
             diseno.archivos[tipo] = true
+            almacen('readwrite', a => a.put(listo, tipo)).catch(() => {})
+            if(SONIDOS.includes(tipo)){
+                diseno.sonido = true
+                pintarSonidos()
+                sonar(tipo === 'sonidojugar')
+            }
             if(tipo === 'fondo' || tipo === 'video') diseno.tipoFondo = tipo === 'video' ? 'video' : 'imagen'
             if(tipo === 'boton') diseno.textura = 'imagen'
             llenarControles()
@@ -747,12 +846,18 @@ $('guardar').onclick = async () => {
         const s = await sesion()
         if(!s){ $('sinSesion').hidden = false; throw new Error('Iniciá sesión para enviar tu diseño.') }
         avisar('Enviando…')
+        const fallidos = []
         for(const [tipo, blob] of Object.entries(blobs)){
-            await pedir(s, `/storage/v1/object/disenos/${s.id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': blob.type, 'x-upsert': 'true' }, body: blob })
+            try {
+                await pedir(s, `/storage/v1/object/disenos/${s.id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': blob.type, 'x-upsert': 'true' }, body: blob })
+            } catch(err){
+                if(!SONIDOS.includes(tipo)) throw err
+                fallidos.push(tipo)
+            }
         }
         const { activas, nombres, contenido, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma } = diseno
         // Solo se marcan como enviados los archivos que se subieron ahora.
-        const subidos = Object.fromEntries(Object.keys(archivos).map(a => [a, !!blobs[a]]))
+        const subidos = Object.fromEntries(Object.keys(archivos).map(a => [a, !!blobs[a] && !fallidos.includes(a)]))
         // Las pestañas quitadas no se envían.
         const enUso = o => Object.fromEntries(Object.entries(o).filter(([p]) => activa(p)))
         const formas = enUso(diseno.formas)
@@ -763,7 +868,8 @@ $('guardar').onclick = async () => {
             p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: ['redondeados', 'rectos', 'pildora'].includes(botones) ? botones : 'redondeados', p_menu: diseno.menu, p_comentario: diseno.comentario,
             p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma }
         })
-        avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
+        if(fallidos.length) avisar('Diseño enviado, pero los sonidos no se pudieron subir. Avisanos por el chat.', true)
+        else avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
     } catch(err){
         avisar(`No se pudo enviar: ${err.message}`, true)
     } finally { $('guardar').disabled = false }
@@ -772,7 +878,7 @@ $('guardar').onclick = async () => {
 $('empezar').onclick = () => {
     if(!confirm('¿Borrar lo que armaste y empezar de cero?')) return
     localStorage.removeItem('diseno74')
-    location.reload()
+    almacen('readwrite', a => a.clear()).catch(() => {}).finally(() => location.reload())
 }
 
 /** El dueño abre el diseño de un cliente con ?ver=<id>. La base solo se lo entrega a él. */
@@ -802,6 +908,12 @@ async function verCliente(id){
         try {
             usarArchivo(tipo, await (await pedir(s, `/storage/v1/object/authenticated/disenos/${encodeURIComponent(id)}/${tipo}`, {})).blob())
             pintar()
+            if(SONIDOS.includes(tipo)){
+                const b = crear('button', '', tipo === 'sonido' ? '▶ Sonido de botones' : '▶ Sonido de JUGAR')
+                b.type = 'button'
+                b.onclick = () => sonar(tipo === 'sonidojugar')
+                resumen.append(b)
+            }
         } catch(err){ avisar(`No se pudo cargar un archivo (${err.message}).`, true) }
     }
 }
@@ -820,10 +932,18 @@ if(location.hash === '#abrir'){
 }
 
 const ver = new URLSearchParams(location.search).get('ver')
+// ?mini: la ventanita de la portada, que solo muestra el diseño guardado.
+const mini = new URLSearchParams(location.search).has('mini')
+if(mini){
+    document.body.classList.add('mini')
+    ajeno = probando = true
+    window.addEventListener('storage', () => location.reload())
+}
 llenarControles()
 pintar()
 if(ver) verCliente(ver).catch(err => avisar(err.message, true))
-else sesion().then(s => {
+else recuperarArchivos().catch(() => {})
+if(!ver && !mini) sesion().then(s => {
     $('sinSesion').hidden = !!s
     $('chatSinSesion').hidden = !!s
     if(s) abrirChat()
