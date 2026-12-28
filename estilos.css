@@ -67,3 +67,12 @@
   input[type=color] { width:80px; height:42px; padding:4px; cursor:pointer; }
   .muestra { display:flex; gap:6px; margin-top:8px; }
   .muestra i { width:28px; height:28px; border-radius:6px; border:1px solid #34343d; }
+  .chat { max-width:600px; margin:20px auto 0; }
+  .chat h3 { margin-bottom:12px; }
+  .mensajes { display:flex; flex-direction:column; gap:8px; max-height:320px; overflow-y:auto; margin-bottom:12px; }
+  .mensaje { align-self:flex-start; max-width:85%; padding:8px 12px; border-radius:12px; background:#22222a; overflow-wrap:anywhere; }
+  .mensaje.mio { align-self:flex-end; background:#3a2d12; }
+  .mensaje p { white-space:pre-wrap; }
+  .mensaje small { color:var(--muted); font-size:.75rem; }
+  .escribir { display:flex; gap:8px; }
+  .escribir input { margin:0; flex:1; min-width:0; }

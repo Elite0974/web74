@@ -308,6 +308,17 @@ async function pedir(s, ruta, opciones){
 }
 const rpc = (s, nombre, cuerpo) => pedir(s, `/rest/v1/rpc/${nombre}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
 
+/** Chat de la conversación propia, o de la de un cliente cuando lo abre el dueño. */
+function abrirChat(cliente, titulo){
+    Chat.montar($('chat'), { cliente, titulo, rpc: async (nombre, cuerpo) => {
+        const s = await sesion()
+        if(!s) throw new Error('Iniciá sesión de nuevo.')
+        const res = await rpc(s, nombre, cuerpo)
+        const texto = await res.text()
+        return texto ? JSON.parse(texto) : null
+    } })
+}
+
 $('guardar').onclick = async () => {
     if(diseno.nombre.trim().length < 2) return avisar('Ponele un nombre de al menos 2 letras (en General).', true)
     $('guardar').disabled = true
@@ -349,6 +360,7 @@ async function verCliente(id){
     const panel = await (await rpc(s, 'panel_dueno', {})).json()
     const d = panel?.disenos.find(x => x.user_id === id)
     if(!d) return avisar('No se encontró ese diseño.', true)
+    abrirChat(id, `Chat con ${d.cliente}`)
     diseno = limpiar({ ...d.datos, nombre: d.nombre, color: d.color, fondo: d.fondo, texto: d.texto, botones: d.botones, menu: d.menu, comentario: d.comentario })
     pintar()
     const resumen = $('datosCliente')
@@ -375,4 +387,8 @@ const ver = new URLSearchParams(location.search).get('ver')
 llenarControles()
 pintar()
 if(ver) verCliente(ver).catch(err => avisar(err.message, true))
-else sesion().then(s => { $('sinSesion').hidden = !!s }).catch(() => {})
+else sesion().then(s => {
+    $('sinSesion').hidden = !!s
+    $('chatSinSesion').hidden = !!s
+    if(s) abrirChat()
+}).catch(() => {})

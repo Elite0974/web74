@@ -11,6 +11,7 @@ with r(chequeo, ok) as (
     union all select 'Perfil automático al registrarse', exists (select 1 from pg_trigger where tgname = 'al_registrarse')
     union all select 'Carpeta de fotos creada', exists (select 1 from storage.buckets where id = 'avatars')
     union all select 'Carpeta de diseños creada', exists (select 1 from storage.buckets where id = 'disenos')
+    union all select 'Chat instalado', to_regclass('public.mensajes') is not null
     union all select 'Diseñador y visitas instalados', to_regprocedure('public.panel_dueno()') is not null
     union all select 'Hay un dueño cargado', coalesce((xpath('/row/n/text()', query_to_xml(
         case when to_regclass('public.duenos') is null then 'select 0 as n' else 'select count(*) as n from public.duenos' end, true, true, '')))[1]::text::int, 0) > 0

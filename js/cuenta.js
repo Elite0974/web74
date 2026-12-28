@@ -179,7 +179,13 @@ async function cargarDueno(){
     try { datos = await api('/rest/v1/rpc/panel_dueno', { metodo: 'POST', cuerpo: {} }) }
     catch(e){ /* extras.sql todavía no se ejecutó */ }
     $('panelDueno').hidden = !datos
-    if(!datos) return
+    if(!datos){
+        // Los clientes tienen su conversación; el dueño responde desde el panel.
+        if($('chatCliente').hidden) Chat.montar($('chatCliente'), { rpc: rpcChat })
+        return
+    }
+    $('chatCliente').hidden = true
+    await cargarChats()
     $('visitasHoy').textContent = datos.hoy
     $('visitasSemana').textContent = datos.semana
     $('visitasTotal').textContent = datos.total
@@ -205,7 +211,32 @@ async function cargarDueno(){
     }), 'Todavía no llegó ningún diseño.')
 }
 
+const rpcChat = async (nombre, cuerpo) => {
+    const res = await api(`/rest/v1/rpc/${nombre}`, { metodo: 'POST', cuerpo })
+    if(nombre === 'enviar_mensaje' && cuerpo.p_cliente) cargarChats()
+    return res
+}
+
+async function cargarChats(){
+    let chats = []
+    try { chats = await rpcChat('conversaciones', {}) || [] }
+    catch(e){ /* chat.sql todavía no se ejecutó */ }
+    lista('listaChats', chats.map(c => {
+        const li = item(`${c.nombre}${c.de_dueno ? '' : ' — sin responder'}`, c.texto)
+        const b = document.createElement('button')
+        b.type = 'button'
+        b.textContent = 'Abrir chat'
+        b.onclick = () => Chat.montar($('chatDueno'), { rpc: rpcChat, cliente: c.cliente, titulo: `Chat con ${c.nombre}` })
+        li.append(b)
+        return li
+    }), 'Todavía no hay mensajes.')
+}
+
 async function mostrar(){
+    if(!sesion){
+        Chat.detener()
+        for(const id of ['chatCliente', 'chatDueno']){ $(id).replaceChildren(); $(id).hidden = true }
+    }
     $('acceso').hidden = !!sesion
     $('panel').hidden = !sesion
     if(!sesion) return
