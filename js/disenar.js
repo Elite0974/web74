@@ -48,7 +48,7 @@ const ACOMODOS = {
 ACOMODOS.centro.servidor = [50, 57]
 const LISTAS = { menu: ['abajo', 'izquierda', 'centro'],
     botones: ['redondeados', 'rectos', 'pildora', 'bloque', 'hoja', 'cortados', 'octogono', 'hexagono', 'paralelogramo', 'flecha'],
-    letra: ['moderna', 'bloques', 'clasica', 'impacto', 'divertida', 'redonda', 'manuscrita'],
+    letra: ['moderna', 'pixel', 'bloques', 'clasica', 'impacto', 'divertida', 'redonda', 'manuscrita'],
     textura: ['lisa', 'degradado', 'piedra', 'madera', 'tierra', 'ladrillos', 'vidrio', 'borde', 'texto', 'imagen'],
     animacion: ['hundir', 'rebote', 'brillo', 'pulso', 'girar', 'temblar', 'ninguna'],
     logoForma: ['redondeado', 'cuadrado', 'circulo', 'hexagono', 'escudo', 'rombo', 'estrella', 'entero'],
