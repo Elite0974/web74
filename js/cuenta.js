@@ -170,6 +170,34 @@ async function cargarPanel(){
     pedidosActuales = pedidos
     pintarPedidos()
     calcular()
+    await cargarDueno()
+}
+
+/** Solo devuelve datos a las cuentas cargadas en la tabla duenos; para el resto no se muestra nada. */
+async function cargarDueno(){
+    let datos = null
+    try { datos = await api('/rest/v1/rpc/panel_dueno', { metodo: 'POST', cuerpo: {} }) }
+    catch(e){ /* extras.sql todavía no se ejecutó */ }
+    $('panelDueno').hidden = !datos
+    if(!datos) return
+    $('visitasHoy').textContent = datos.hoy
+    $('visitasSemana').textContent = datos.semana
+    $('visitasTotal').textContent = datos.total
+    lista('listaDisenos', datos.disenos.map(d => {
+        const li = item(`${d.nombre} — ${d.cliente}`, `${d.correo} · botones ${d.botones} · menú ${d.menu}`)
+        const colores = document.createElement('div')
+        colores.className = 'muestra'
+        for(const c of [d.color, d.fondo, d.texto]){
+            const i = document.createElement('i')
+            i.style.backgroundColor = c
+            i.title = c
+            colores.append(i)
+        }
+        const nota = document.createElement('span')
+        nota.textContent = d.comentario
+        li.append(colores, nota)
+        return li
+    }), 'Todavía no llegó ningún diseño.')
 }
 
 async function mostrar(){

@@ -40,6 +40,7 @@
   .fila { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; }
   .resumen { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
   .resumen .caja { text-align:center; }
+  .resumen.tres { grid-template-columns:repeat(3,1fr); }
   .resumen strong { display:block; font-size:2.2rem; color:var(--gold); }
   .resumen span, .lista span { color:var(--muted); font-size:.9rem; }
   .lista { list-style:none; display:grid; gap:10px; text-align:left; }
@@ -61,3 +62,19 @@
   .ventana::backdrop { background:rgba(0,0,0,.7); }
   .ventana h2 { margin-top:0; }
   .ventana .principal { background:var(--gold); border-color:var(--gold); color:#1b1204; font-weight:700; text-decoration:none; margin-right:8px; }
+  select, textarea { display:block; width:100%; margin-top:4px; padding:10px 12px; border-radius:8px; border:1px solid #34343d; background:#0f0f13; color:var(--text); font:inherit; }
+  textarea { resize:vertical; }
+  input[type=color] { width:80px; height:42px; padding:4px; cursor:pointer; }
+  .disenador { max-width:600px; margin:20px auto 0; }
+  .vista { --v-color:#ffcd64; --v-fondo:#15151b; --v-texto:#f2f2f4; display:flex; flex-direction:column; justify-content:space-between; gap:16px; aspect-ratio:16/9; max-width:600px; margin:28px auto 0; padding:20px; border-radius:14px; border:1px solid #34343d; background:var(--v-fondo); color:var(--v-texto); }
+  .vista-nombre { font-size:1.6rem; font-weight:800; color:var(--v-color); overflow-wrap:anywhere; }
+  .vista-menu { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .vista-menu span { padding:8px 18px; border:2px solid var(--v-color); border-radius:8px; }
+  .vista-menu .vista-jugar { background:var(--v-color); color:var(--v-fondo); font-weight:800; }
+  .botones-rectos .vista-menu span { border-radius:0; }
+  .botones-pildora .vista-menu span { border-radius:999px; }
+  .menu-izquierda { justify-content:flex-start; }
+  .menu-izquierda .vista-menu { flex-direction:column; align-self:flex-start; align-items:stretch; text-align:center; }
+  .menu-centro .vista-menu { margin:auto 0; }
+  .muestra { display:flex; gap:6px; margin-top:8px; }
+  .muestra i { width:28px; height:28px; border-radius:6px; border:1px solid #34343d; }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script src="js/principal.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseñá tu launcher — Launcher 74</title>
+<link rel="icon" href="img/logo.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main>
+  <p class="volver"><a href="./">← Volver al inicio</a></p>
+  <h1>Diseñá tu launcher</h1>
+  <p class="lead">Elegí cómo te gustaría que se vea. Es una idea para empezar: el diseño final lo ajustamos juntos.</p>
+  <p id="aviso" class="aviso" role="status" hidden></p>
+
+  <div id="vista" class="vista botones-redondeados menu-abajo" aria-label="Vista previa">
+    <p class="vista-nombre" id="vistaNombre">Mi launcher</p>
+    <div class="vista-menu"><span class="vista-jugar">JUGAR</span><span>Instancias</span><span>Ajustes</span></div>
+  </div>
+
+  <section class="caja disenador">
+    <label>Nombre del launcher <input id="nombre" maxlength="24" placeholder="Mi launcher"></label>
+    <div class="fila">
+      <label>Color principal <input id="color" type="color" value="#ffcd64"></label>
+      <label>Fondo <input id="fondo" type="color" value="#15151b"></label>
+      <label>Texto <input id="texto" type="color" value="#f2f2f4"></label>
+    </div>
+    <div class="fila">
+      <label>Botones <select id="botones"><option value="redondeados">Redondeados</option><option value="rectos">Rectos</option><option value="pildora">Píldora</option></select></label>
+      <label>Menú <select id="menu"><option value="abajo">Abajo</option><option value="izquierda">A la izquierda</option><option value="centro">En el centro</option></select></label>
+    </div>
+    <label>Contanos tu idea (logo, temática, servidor…) <textarea id="comentario" maxlength="500" rows="4"></textarea></label>
+    <button type="button" class="btn" id="guardar">Enviar mi diseño</button>
+    <p class="nota" id="sinSesion" hidden>Para enviarlo, <a href="cuenta.html">iniciá sesión</a> y volvé: lo que armaste queda guardado en este navegador.</p>
+  </section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/visita.js"></script>
+<script src="js/disenar.js"></script>
+</body>
+</html>
