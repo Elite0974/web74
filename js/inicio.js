@@ -5,6 +5,11 @@
     const quieto = window.matchMedia('(prefers-reduced-motion: reduce)')
     for(const enlace of document.querySelectorAll('[data-abrir]')){
         enlace.addEventListener('click', ev => {
+            // Si el navegador sabe unir las dos páginas, lo hace él: solo hay que tener la ventana a la vista.
+            if('onpagereveal' in window){
+                window.scrollTo({ top: 0, behavior: 'instant' })
+                return
+            }
             if(quieto.matches || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey) return
             ev.preventDefault()
             if(document.body.classList.contains('abriendo')) return

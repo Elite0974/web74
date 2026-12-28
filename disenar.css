@@ -57,3 +57,12 @@ input[type=file] { font-size:.85rem; }
 #gestion .ancho { flex:1; min-width:220px; }
 #opcionRotar { max-width:320px; margin-top:8px; }
 .contenido { white-space:pre-wrap; overflow-wrap:anywhere; }
+/* La vista previa nace de la ventana de la portada. */
+@view-transition { navigation:auto; }
+.vista { view-transition-name:launcher; }
+::view-transition-group(launcher) { animation-duration:.7s; animation-timing-function:cubic-bezier(.2,.7,.2,1); }
+@media (prefers-reduced-motion:reduce){ ::view-transition-group(*) { animation:none; } }
+main { max-width:1100px; padding-top:20px; }
+main > h1 { font-size:2rem; margin-top:0; }
+main > .volver { margin-bottom:4px; }
+.caja, .disenador, .chat { max-width:900px; margin-left:auto; margin-right:auto; }

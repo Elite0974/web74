@@ -53,3 +53,8 @@ footer a { margin:0 10px; }
   html { scroll-behavior:auto; }
   .ventana-demo { animation:none; transition:none; }
 }
+/* La ventana de muestra es la misma que la del diseñador: el navegador la estira de una página a la otra. */
+@view-transition { navigation:auto; }
+.ventana-demo { view-transition-name:launcher; }
+::view-transition-group(launcher) { animation-duration:.7s; animation-timing-function:cubic-bezier(.2,.7,.2,1); }
+@media (prefers-reduced-motion:reduce){ ::view-transition-group(*) { animation:none; } }
