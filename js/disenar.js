@@ -49,11 +49,11 @@ ACOMODOS.centro.servidor = [50, 57]
 const LISTAS = { menu: ['abajo', 'izquierda', 'centro'],
     botones: ['redondeados', 'rectos', 'pildora', 'bloque', 'hoja', 'cortados', 'octogono', 'hexagono', 'paralelogramo', 'flecha'],
     letra: ['moderna', 'pixel', 'bloques', 'clasica', 'impacto', 'divertida', 'redonda', 'manuscrita'],
-    textura: ['lisa', 'degradado', 'piedra', 'madera', 'tierra', 'ladrillos', 'vidrio', 'borde', 'texto', 'imagen'],
+    textura: ['lisa', 'degradado', 'piedra', 'madera', 'tierra', 'ladrillos', 'vidrio', 'borde', 'texto', 'letradeg', 'imagen'],
     animacion: ['hundir', 'rebote', 'brillo', 'pulso', 'girar', 'temblar', 'ninguna'],
     logoForma: ['redondeado', 'cuadrado', 'circulo', 'hexagono', 'escudo', 'rombo', 'estrella', 'entero'],
     tipoFondo: ['color', 'degradado', 'ladrillos', 'tierra', 'piedra', 'madera', 'cuadricula', 'imagen', 'video'] }
-const BASE = { nombre: '', color: '#ffcd64', color2: '#ff6a3d', angulo: 135, fondo: '#15151b', texto: '#f2f2f4', botones: 'redondeados', menu: 'abajo', comentario: '',
+const BASE = { nombre: '', color: '#ffcd64', color2: '#ff6a3d', angulo: 135, brillo: 60, fondo: '#15151b', texto: '#f2f2f4', botones: 'redondeados', menu: 'abajo', comentario: '',
     letra: 'moderna', textura: 'lisa', animacion: 'hundir', logoForma: 'redondeado', tipoFondo: 'color', sonido: true, musica: false, ocultarAlJugar: true }
 const ARCHIVOS = { fondo: 'archivoFondo', boton: 'archivoBoton', logo: 'archivoLogo', video: 'archivoVideo' }
 
@@ -72,6 +72,20 @@ const activa = p => p === 'inicio' || diseno.activas.includes(p)
 /** Un botón de Inicio que lleva a una pestaña quitada no se muestra. */
 const disponible = id => { const ir = ELEMENTOS[pantalla][id].ir; return !ir || activa(ir) }
 
+/** Formato del texto: fn negrita, cu cursiva, su subrayado, ta tachado, ma mayúsculas. */
+const FORMATOS = ['fn', 'cu', 'su', 'ta', 'ma']
+function copiarFormato(destino, origen){
+    for(const f of FORMATOS) if(typeof origen[f] === 'boolean') destino[f] = origen[f]
+    return destino
+}
+function formatear(n, g){
+    if(typeof g.fn === 'boolean') n.style.fontWeight = g.fn ? '800' : '400'
+    if(g.cu) n.style.fontStyle = 'italic'
+    if(g.su || g.ta) n.style.textDecorationLine = [g.su && 'underline', g.ta && 'line-through'].filter(Boolean).join(' ')
+    if(g.ma) n.style.textTransform = 'uppercase'
+}
+const negritaInicial = tipo => tipo === 'titulo' || tipo === 'principal' || tipo === 'texto'
+
 /** Acepta solo valores conocidos: un diseño guardado nunca puede meter nada raro en la página. */
 function limpiar(origen = {}){
     const d = { pantallas: {}, archivos: {} }
@@ -79,6 +93,7 @@ function limpiar(origen = {}){
     for(const c of ['color', 'color2', 'fondo', 'texto']) if(!/^#[0-9a-f]{6}$/.test(d[c])) d[c] = BASE[c]
     for(const [c, l] of Object.entries(LISTAS)) if(!l.includes(d[c])) d[c] = BASE[c]
     d.angulo = Number.isFinite(d.angulo) ? Math.min(360, Math.max(0, d.angulo)) : BASE.angulo
+    d.brillo = Number.isFinite(d.brillo) ? Math.min(100, Math.max(10, d.brillo)) : BASE.brillo
     d.nombre = d.nombre.slice(0, 24)
     d.comentario = d.comentario.slice(0, 500)
     const n = (v, min, max, def) => Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : def
@@ -89,6 +104,7 @@ function limpiar(origen = {}){
             d.pantallas[p][id] = { x: n(g.x, 0, 100, base.x), y: n(g.y, 0, 100, base.y), s: n(g.s, 40, 300, ESCALA_VIEJA[g.t] ?? ESCALA_VIEJA[base.t]),
                 an: n(g.an, 10, 400, 100), al: n(g.al, 10, 400, 100), k: n(g.k, -100, 100, 0),
                 r: n(g.r, 0, 359, 0), v: g.v !== false, texto: typeof g.texto === 'string' ? g.texto.slice(0, 20) : base.texto }
+            copiarFormato(d.pantallas[p][id], g)
         }
     }
     d.activas = Array.isArray(origen.activas) ? [...BASICAS, ...PROPIAS].filter(p => origen.activas.includes(p)) : [...BASICAS]
@@ -112,7 +128,10 @@ function limpiar(origen = {}){
             if(f.g === true) Object.assign(nueva, { g: true, c2: color(f.c2, d.color2) })
             if(CURVAS.includes(f.f)) nueva.k = n(f.k, -100, 100, 50)
             if(TRAZOS.includes(f.f)) nueva.gr = n(f.gr, 1, 40, 6)
-            if(f.f === 'texto') nueva.t = typeof f.t === 'string' ? f.t.slice(0, 30) : 'Tu texto'
+            if(f.f === 'texto'){
+                nueva.t = typeof f.t === 'string' ? f.t.slice(0, 30) : 'Tu texto'
+                copiarFormato(nueva, f)
+            }
             return nueva
         })
     }
@@ -198,6 +217,10 @@ function manija(n, hx, hy){
     n.append(m)
 }
 
+function rotador(n, x, y){
+    n.append(crear('span', `rotar ${y < 18 ? 'abajo' : 'arriba'} ${x > 80 ? 'izq' : 'der'}`))
+}
+
 function nodo(id){
     const base = ELEMENTOS[pantalla][id], g = diseno.pantallas[pantalla][id]
     let n, marco
@@ -211,7 +234,10 @@ function nodo(id){
     } else if(base.tipo === 'titulo'){
         const texto = g.texto || (PROPIAS.includes(pantalla) ? nombrePantalla(pantalla) : diseno.nombre || 'Mi launcher')
         n = crear('div', 'titulo-vista', g.k ? undefined : texto)
-        if(g.k) n.append(textoCurvo(texto, g.k, diseno.color))
+        if(g.k){
+            n.append(textoCurvo(texto, g.k, diseno.color))
+            formatear(n.querySelector('text'), g)
+        }
     } else if(base.tipo === 'panel'){
         n = crear('div', 'panel-vista')
         if(PROPIAS.includes(pantalla)) n.append(crear('p', 'contenido', diseno.contenido[pantalla] || 'Acá va el contenido de tu pestaña.'))
@@ -229,6 +255,7 @@ function nodo(id){
     marco = crear('div', `el${elegido === id ? ' marcado' : ''}`)
     marco.dataset.id = id
     dimensionar(n, base.tipo, g)
+    if(base.tipo !== 'logo') formatear(n, g)
     if(base.tipo === 'panel'){
         marco.style.width = n.style.width
         n.style.width = '100%'
@@ -238,6 +265,7 @@ function nodo(id){
         if(base.tipo !== 'titulo' || g.k) manija(marco, 1, 0)
         if(base.tipo !== 'titulo') manija(marco, 0, 1)
         manija(marco, 1, 1)
+        rotador(marco, g.x, g.y)
     }
     ubicar(marco, g)
     return marco
@@ -254,7 +282,10 @@ function nodoForma(f, i){
     n.dataset.id = `forma:${i}`
     let relleno
     if(TRAZOS.includes(f.f)) relleno = trazo(f)
-    else if(f.f === 'texto') relleno = textoCurvo(f.t, f.k, f.c, f.g ? f.c2 : null)
+    else if(f.f === 'texto'){
+        relleno = textoCurvo(f.t, f.k, f.c, f.g ? f.c2 : null)
+        formatear(relleno.querySelector('text'), f)
+    }
     else {
         relleno = crear('div', `relleno ${f.f}`)
         const fondo = f.g ? `linear-gradient(135deg, ${f.c}, ${f.c2})` : f.c
@@ -266,7 +297,10 @@ function nodoForma(f, i){
     medir(n, f)
     if(elegido === n.dataset.id){
         n.classList.add('marcado')
-        if(!probando && !ajeno) for(const [hx, hy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) manija(n, hx, hy)
+        if(!probando && !ajeno){
+            for(const [hx, hy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) manija(n, hx, hy)
+            rotador(n, f.x + f.w, f.y)
+        }
     }
     return n
 }
@@ -301,8 +335,6 @@ function pintar(){
     const forma = formaElegida()
     const g = elegido && !forma && diseno.pantallas[pantalla][elegido]
     $('elemento').hidden = probando || ajeno
-    $('opcionRotar').hidden = !(forma || g)
-    if(forma || g) $('rotacion').value = (forma || g).r
     $('elegido').textContent = forma ? FORMAS[forma.f] : g ? ELEMENTOS[pantalla][elegido].nombre : 'ninguno'
     $('sinElegir').hidden = !!(g || forma)
     $('opcionesForma').hidden = !forma
@@ -321,6 +353,13 @@ function pintar(){
         $('rotulo').parentElement.hidden = !(esBoton(tipo) || tipo === 'titulo')
         if(document.activeElement !== $('rotulo')) $('rotulo').value = g.texto
     }
+    const conTexto = forma ? forma.f === 'texto' : !!g && ELEMENTOS[pantalla][elegido].tipo !== 'logo'
+    $('formatos').hidden = !conTexto
+    if(conTexto){
+        const tipo = forma ? 'texto' : ELEMENTOS[pantalla][elegido].tipo
+        for(const f of FORMATOS) $(`formato_${f}`).classList.toggle('activa', f === 'fn' ? (forma || g).fn ?? negritaInicial(tipo) : !!(forma || g)[f])
+    }
+    $('opcionBrillo').hidden = diseno.animacion !== 'brillo'
     if(forma){
         $('degradarForma').checked = !!forma.g
         $('color2Forma').value = forma.c2 ?? diseno.color2
@@ -403,6 +442,30 @@ const ANIMACIONES = {
     temblar: [{ translate: '0' }, { translate: '-.3em' }, { translate: '.3em' }, { translate: '-.2em' }, { translate: '0' }]
 }
 
+function animar(marco){
+    const boton = marco.firstElementChild, tipo = diseno.animacion
+    if(tipo !== 'brillo'){
+        if(ANIMACIONES[tipo]) boton.animate(ANIMACIONES[tipo], { duration: 320, easing: 'ease-out' })
+        return
+    }
+    // Resplandor alrededor, una franja de luz que cruza y una estrella: todo según la intensidad.
+    const i = diseno.brillo / 100
+    boton.animate([{ filter: 'brightness(1)' }, { filter: `brightness(${1 + i})` }, { filter: 'brightness(1)' }], { duration: 500 })
+    marco.animate([{ filter: 'drop-shadow(0 0 0 transparent)' }, { filter: `drop-shadow(0 0 ${2 + i * 16}px ${diseno.color})` }, { filter: 'drop-shadow(0 0 0 transparent)' }], { duration: 550 })
+    const luz = crear('span', 'luz'), estrella = crear('span', 'destello', '✦')
+    boton.append(luz)
+    marco.append(estrella)
+    luz.style.opacity = .35 + i * .65
+    luz.animate([{ left: '-40%' }, { left: '130%' }], { duration: 450, easing: 'ease-in-out' }).onfinish = () => luz.remove()
+    estrella.animate([{ scale: 0, rotate: '0deg', opacity: 0 }, { scale: .6 + i * 1.4, rotate: '90deg', opacity: 1 }, { scale: 0, rotate: '180deg', opacity: 0 }], { duration: 550 }).onfinish = () => estrella.remove()
+}
+
+/** Muestra la animación en el botón JUGAR mientras se la ajusta. */
+function muestraAnimacion(){
+    const marco = $('capa').querySelector('[data-id="jugar"]')
+    if(marco && !marco.getAnimations({ subtree: true }).length) animar(marco)
+}
+
 function jugar(){
     if($('vista').querySelector('.progreso')) return
     const barra = crear('div', 'progreso'), relleno = crear('i')
@@ -424,18 +487,18 @@ $('capa').addEventListener('pointerdown', ev => {
         const base = ELEMENTOS[pantalla][id]
         if(!base || !esBoton(base.tipo)) return
         if(diseno.sonido) pitido()
-        const cuadros = ANIMACIONES[diseno.animacion]
         // La muestra se ve aunque el sistema tenga las animaciones apagadas: es lo que se está eligiendo.
-        if(cuadros) n.firstElementChild.animate(cuadros, { duration: 320, easing: 'ease-out' })
+        animar(n)
         setTimeout(() => {
             if(base.tipo === 'principal') jugar()
             else if(base.ir) irA(base.ir)
-        }, cuadros ? 300 : 0)
+        }, diseno.animacion === 'ninguna' ? 0 : diseno.animacion === 'brillo' ? 520 : 300)
         return
     }
     ev.preventDefault()
     elegido = id
     if(ajeno) return
+    if(ev.target.classList.contains('rotar')) return girar(ev, n)
     if(id.startsWith('forma:')) return arrastrarForma(ev)
     if(ev.target.classList.contains('asa')) return escalar(ev)
     pintar()
@@ -473,6 +536,24 @@ function seguir(mover){
     window.addEventListener('pointermove', mover)
     window.addEventListener('pointerup', soltar)
     window.addEventListener('pointercancel', soltar)
+}
+
+/** Rota el elemento elegido siguiendo el puntero alrededor de su centro. */
+function girar(ev, marco){
+    const forma = formaElegida()
+    const objetivo = forma || diseno.pantallas[pantalla][elegido]
+    const caja = marco.getBoundingClientRect()
+    const cx = caja.left + caja.width / 2, cy = caja.top + caja.height / 2
+    const angulo = m => Math.atan2(m.clientY - cy, m.clientX - cx) * 180 / Math.PI
+    const inicio = angulo(ev), desde = objetivo.r
+    seguir(m => {
+        let r = Math.round((desde + angulo(m) - inicio + 720) % 360)
+        // Se acomoda solo cuando queda casi derecho.
+        const recto = Math.round(r / 90) * 90
+        if(Math.abs(r - recto) <= 4) r = recto
+        objetivo.r = r % 360
+        pintar()
+    })
 }
 
 /** Manijas de los botones, el logo y los paneles: ancho, alto o todo junto. */
@@ -543,11 +624,16 @@ $('opacidad').oninput = () => { formaElegida().o = Number($('opacidad').value); 
 $('alFrente').onclick = () => { const f = formaElegida(); f.frente = !f.frente; cambio() }
 $('borrarForma').onclick = () => { diseno.formas[pantalla].splice(Number(elegido.slice(6)), 1); elegido = null; cambio() }
 
-$('rotacion').oninput = () => { (formaElegida() || diseno.pantallas[pantalla][elegido]).r = Number($('rotacion').value); cambio() }
 $('nombrePestana').oninput = () => { diseno.nombres[pantalla] = $('nombrePestana').value; cambio() }
 $('contenidoPestana').oninput = () => { diseno.contenido[pantalla] = $('contenidoPestana').value; cambio() }
 $('modoEditar').onclick = () => { probando = false; pintar() }
 $('modoProbar').onclick = () => { probando = true; elegido = null; pintar() }
+for(const f of FORMATOS) $(`formato_${f}`).onclick = () => {
+    const forma = formaElegida(), o = forma || diseno.pantallas[pantalla][elegido]
+    const tipo = forma ? 'texto' : ELEMENTOS[pantalla][elegido].tipo
+    o[f] = !(f === 'fn' ? o.fn ?? negritaInicial(tipo) : o[f])
+    cambio()
+}
 for(const c of ['s', 'an', 'al', 'k']) $(`el_${c}`).oninput = () => { diseno.pantallas[pantalla][elegido][c] = Number($(`el_${c}`).value); cambio() }
 $('degradarForma').onchange = () => { const f = formaElegida(); f.g = $('degradarForma').checked; f.c2 = f.c2 ?? diseno.color2; cambio() }
 for(const [control, campo] of [['color2Forma', 'c2'], ['curvaForma', 'k'], ['grosorForma', 'gr'], ['textoForma', 't']]){
@@ -569,7 +655,13 @@ for(const c of Object.keys(BASE)){
         if(c === 'menu'){
             for(const [id, [x, y]] of Object.entries({ servidor: [50, 80], ...ACOMODOS[diseno.menu] })) Object.assign(diseno.pantallas.inicio[id], { x, y })
         }
+        // Elegir el color o la dirección del degradado ya lo pone en los botones.
+        if((c === 'color2' || c === 'angulo') && !['degradado', 'letradeg'].includes(diseno.textura) && diseno.tipoFondo !== 'degradado'){
+            diseno.textura = diseno.textura === 'texto' ? 'letradeg' : 'degradado'
+            $('textura').value = diseno.textura
+        }
         cambio()
+        if(c === 'brillo' || c === 'animacion') muestraAnimacion()
     })
 }
 
@@ -658,18 +750,18 @@ $('guardar').onclick = async () => {
         for(const [tipo, blob] of Object.entries(blobs)){
             await pedir(s, `/storage/v1/object/disenos/${s.id}/${tipo}`, { method: 'POST', headers: { 'Content-Type': blob.type, 'x-upsert': 'true' }, body: blob })
         }
-        const { activas, nombres, contenido, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, logoForma } = diseno
+        const { activas, nombres, contenido, archivos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma } = diseno
         // Solo se marcan como enviados los archivos que se subieron ahora.
         const subidos = Object.fromEntries(Object.keys(archivos).map(a => [a, !!blobs[a]]))
         // Las pestañas quitadas no se envían.
         const enUso = o => Object.fromEntries(Object.entries(o).filter(([p]) => activa(p)))
         const formas = enUso(diseno.formas)
-        const porDefecto = { an: 100, al: 100, k: 0, r: 0, v: true }
+        const porDefecto = { an: 100, al: 100, k: 0, r: 0, v: true, cu: false, su: false, ta: false, ma: false }
         const pantallas = Object.fromEntries(Object.entries(enUso(diseno.pantallas)).map(([p, els]) => [p,
             Object.fromEntries(Object.entries(els).map(([id, g]) => [id, Object.fromEntries(Object.entries(g).filter(([c, v]) => porDefecto[c] !== v))]))]))
         await rpc(s, 'guardar_diseno', {
             p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: ['redondeados', 'rectos', 'pildora'].includes(botones) ? botones : 'redondeados', p_menu: diseno.menu, p_comentario: diseno.comentario,
-            p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, logoForma }
+            p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma }
         })
         avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
     } catch(err){
@@ -687,6 +779,8 @@ $('empezar').onclick = () => {
 async function verCliente(id){
     ajeno = true
     $('editor').hidden = true
+    $('cartel').hidden = true
+    $('elemento').hidden = $('gestion').hidden = true
     $('modoEditar').textContent = 'Ver'
     $('titulo').textContent = 'Diseño de un cliente'
     $('ayuda').textContent = 'Recorré las pantallas o apretá «Probar».'

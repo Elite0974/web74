@@ -11,6 +11,7 @@ with r(chequeo, ok) as (
     union all select 'Perfil automático al registrarse', exists (select 1 from pg_trigger where tgname = 'al_registrarse')
     union all select 'Carpeta de fotos creada', exists (select 1 from storage.buckets where id = 'avatars')
     union all select 'Carpeta de diseños creada', exists (select 1 from storage.buckets where id = 'disenos')
+    union all select 'El panel permite abrir diseños', exists (select 1 from pg_proc where proname = 'panel_dueno' and prosrc like '%d.user_id, d.nombre%')
     union all select 'Chat instalado', to_regclass('public.mensajes') is not null
     union all select 'Diseñador y visitas instalados', to_regprocedure('public.panel_dueno()') is not null
     union all select 'Hay un dueño cargado', coalesce((xpath('/row/n/text()', query_to_xml(

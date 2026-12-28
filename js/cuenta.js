@@ -223,7 +223,8 @@ async function cargarDueno(){
         ver.href = `disenar.html?ver=${encodeURIComponent(d.user_id)}`
         ver.textContent = 'Ver diseño'
         li.append(colores, nota)
-        if(d.user_id) li.append(ver)
+        // Sin identificador, la base todavía tiene el panel viejo.
+        li.append(d.user_id ? ver : Object.assign(document.createElement('span'), { textContent: 'Para abrirlo, ejecutá disenador.sql en Supabase.' }))
         return li
     }), 'Todavía no llegó ningún diseño.')
 }

@@ -18,6 +18,7 @@
   <p class="lead" id="ayuda">Arrastrá los botones adonde quieras. Con «Probar» los botones funcionan como en el launcher.</p>
   <div class="lienzo">
   <p id="aviso" class="aviso" role="status" hidden></p>
+  <p id="cartel" class="cartel"><strong>Tu diseño es un ejemplo:</strong> lo vamos a usar como guía para armar tu launcher. El resultado final puede tener ajustes.</p>
 
   <div class="barra">
     <div class="pantallas" id="pantallas"></div>
@@ -52,7 +53,13 @@
       <button type="button" id="ocultar">Ocultar</button>
       <button type="button" id="centrar">Centrar a lo ancho</button>
     </div>
-    <label id="opcionRotar" hidden>Rotación <input id="rotacion" type="range" min="0" max="359"></label>
+    <div class="formatos" id="formatos" hidden role="group" aria-label="Formato del texto">
+      <button type="button" id="formato_fn" title="Negrita"><b>N</b></button>
+      <button type="button" id="formato_cu" title="Cursiva"><i>C</i></button>
+      <button type="button" id="formato_su" title="Subrayado"><u>S</u></button>
+      <button type="button" id="formato_ta" title="Tachado"><s>T</s></button>
+      <button type="button" id="formato_ma" title="Mayúsculas">AA</button>
+    </div>
     <div class="fila" id="opcionesForma" hidden>
       <label>Color <input id="colorForma" type="color"></label>
       <label>Opacidad <input id="opacidad" type="range" min="10" max="100"></label>
@@ -65,7 +72,7 @@
       <button type="button" id="borrarForma">Borrar forma</button>
     </div>
     <div class="fila" id="ocultos"></div>
-    <p class="nota">Agregá formas y estiralas desde sus puntos blancos.</p>
+    <p class="nota">Agregá formas y estiralas desde sus puntos blancos. Para rotar, arrastrá el triángulo.</p>
     <div class="fila" id="agregarForma"></div>
   </section>
 
@@ -83,7 +90,7 @@
         <label>Letra <select id="letra"><option value="moderna">Moderna</option><option value="pixel">Píxel (estilo juego)</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option><option value="impacto">Impacto</option><option value="redonda">Redonda</option><option value="divertida">Divertida</option><option value="manuscrita">Manuscrita</option></select></label>
       </div>
       <div class="fila">
-        <label>Color de degradado <input id="color2" type="color" value="#ff6a3d"></label>
+        <label>Segundo color del degradado <input id="color2" type="color" value="#ff6a3d"></label>
         <label>Dirección del degradado <input id="angulo" type="range" min="0" max="360" value="135"></label>
       </div>
     </section>
@@ -92,9 +99,10 @@
       <h3>Botones</h3>
       <div class="fila">
         <label>Forma <select id="botones"><option value="redondeados">Redondeados</option><option value="rectos">Rectos</option><option value="pildora">Píldora</option><option value="bloque">Bloque 3D</option><option value="hoja">Hoja</option><option value="cortados">Puntas cortadas</option><option value="octogono">Octógono</option><option value="hexagono">Hexágono</option><option value="paralelogramo">Inclinado</option><option value="flecha">Flecha</option></select></label>
-        <label>Textura <select id="textura"><option value="lisa">Lisa</option><option value="degradado">Degradado</option><option value="piedra">Piedra</option><option value="madera">Madera</option><option value="tierra">Tierra</option><option value="ladrillos">Ladrillos</option><option value="vidrio">Vidrio</option><option value="borde">Solo borde</option><option value="texto">Sin fondo (solo texto)</option><option value="imagen">Mi imagen</option></select></label>
-        <label>Al apretar <select id="animacion"><option value="hundir">Se hunde</option><option value="rebote">Rebota</option><option value="brillo">Brilla</option><option value="pulso">Pulso</option><option value="girar">Gira</option><option value="temblar">Tiembla</option><option value="ninguna">Nada</option></select></label>
+        <label>Textura <select id="textura"><option value="lisa">Lisa</option><option value="degradado">Degradado</option><option value="piedra">Piedra</option><option value="madera">Madera</option><option value="tierra">Tierra</option><option value="ladrillos">Ladrillos</option><option value="vidrio">Vidrio</option><option value="borde">Solo borde</option><option value="texto">Sin fondo (solo texto)</option><option value="letradeg">Sin fondo, letras en degradado</option><option value="imagen">Mi imagen</option></select></label>
+        <label>Al apretar <select id="animacion"><option value="hundir">Se hunde</option><option value="rebote">Rebota</option><option value="brillo">Brillo con destello</option><option value="pulso">Pulso</option><option value="girar">Gira</option><option value="temblar">Tiembla</option><option value="ninguna">Nada</option></select></label>
       </div>
+      <label id="opcionBrillo" hidden>Intensidad del brillo <input id="brillo" type="range" min="10" max="100" value="60"></label>
       <label>Imagen para los botones <input id="archivoBoton" type="file" accept="image/png,image/jpeg,image/webp"></label>
     </section>
 
