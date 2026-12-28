@@ -555,6 +555,12 @@ diseno = limpiar(borrador)
 // Los archivos no se conservan entre visitas.
 for(const a of Object.keys(diseno.archivos)) diseno.archivos[a] = false
 
+// Si se llegó con la animación de la portada, el diseñador entra desde el fondo.
+if(location.hash === '#abrir'){
+    document.body.classList.add('llegando')
+    history.replaceState(null, '', location.pathname + location.search)
+}
+
 const ver = new URLSearchParams(location.search).get('ver')
 llenarControles()
 pintar()

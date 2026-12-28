@@ -1,0 +1,55 @@
+html { scroll-behavior:smooth; }
+body.inicio { overflow-x:clip; }
+.menu { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; max-width:1160px; margin:0 auto; padding:18px 20px; }
+.marca { display:flex; align-items:center; gap:10px; color:var(--text); font-weight:800; text-decoration:none; }
+.marca img { border-radius:8px; }
+.menu nav { margin:0; gap:6px 22px; align-items:center; }
+.menu nav a { color:var(--text); text-decoration:none; padding:8px 0; border-bottom:2px solid transparent; }
+.menu nav a:hover, .menu nav a:focus-visible { border-bottom-color:var(--gold); }
+.menu nav .primero { padding:8px 16px; border-radius:8px; border:0; background:var(--gold); color:#1b1204; font-weight:800; }
+body.inicio main { max-width:1160px; padding-top:8px; }
+.portada { display:grid; grid-template-columns:5fr 7fr; gap:40px; align-items:center; min-height:min(660px,calc(100svh - 80px)); text-align:left; perspective:1400px; }
+.presentacion h1 { font-size:clamp(2.5rem,5.4vw,4.4rem); line-height:1.04; letter-spacing:-.01em; margin:0; }
+.presentacion p { color:var(--muted); max-width:34ch; margin-top:18px; font-size:1.1rem; }
+.escena { perspective:1400px; }
+.ventana-demo { --dx:0px; --dy:0px; --escala:1; position:relative; z-index:1; border:1px solid #4a3a1c; border-radius:14px; overflow:hidden; background:#15151b; box-shadow:0 40px 80px #000b; transform:rotateY(-18deg) rotateX(6deg) scale(.94); transition:transform .65s cubic-bezier(.2,.7,.2,1), box-shadow .65s; animation:llegar .8s cubic-bezier(.2,.7,.2,1) backwards; }
+.portada:has(.btn:hover) .ventana-demo { transform:rotateY(-9deg) rotateX(3deg) scale(.98); }
+.demo-barra { display:flex; gap:6px; padding:9px 12px; }
+.demo-barra i { width:9px; height:9px; border-radius:50%; background:#4a4a55; }
+.demo-pantalla { position:relative; aspect-ratio:16/9; container-type:inline-size; }
+.demo-pantalla img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(.45) blur(8px); transform:scale(1.15); }
+.demo-pantalla > :not(img) { position:absolute; font-size:2.6cqw; }
+.demo-titulo { top:14%; left:50%; translate:-50%; font-size:5.6cqw !important; color:var(--gold); white-space:nowrap; }
+.demo-jugar { top:52%; left:50%; translate:-50%; padding:.6em 2.4em; border-radius:.6em; background:var(--gold); color:#1b1204; font-weight:800; font-size:3.4cqw !important; }
+.demo-menu { bottom:7%; left:0; right:0; display:flex; justify-content:center; gap:1em; }
+.demo-menu i { font-style:normal; padding:.45em 1.1em; border:2px solid var(--gold); border-radius:.6em; background:#15151bd9; }
+.demo-forma { width:14%; aspect-ratio:1; right:8%; top:30%; background:var(--gold); opacity:.8; rotate:18deg; border-radius:.5em; }
+.abriendo .ventana-demo { z-index:20; transform:translate(var(--dx),var(--dy)) scale(var(--escala)); box-shadow:0 0 0 100vmax #0b0b0e; }
+.abriendo .presentacion, .abriendo .menu { opacity:0; transition:opacity .3s; }
+@keyframes llegar { from { opacity:0; transform:rotateY(-30deg) rotateX(10deg) translateZ(-500px); } }
+.probar, .precios-final { padding-top:96px; scroll-margin-top:12px; }
+.probar h2, .precios-final h2 { margin:0 0 8px; font-size:clamp(1.6rem,3vw,2.2rem); }
+.bajada { color:var(--muted); }
+.instancias { display:grid; grid-template-columns:2fr 1fr; gap:14px; margin-top:36px; text-align:left; }
+.instancias figure:first-child { grid-row:span 2; }
+.instancias img { height:100%; min-height:120px; object-fit:cover; }
+.instancias figure { display:flex; flex-direction:column; }
+.instancias figure img { flex:1; min-height:0; }
+details { max-width:600px; margin:28px auto 0; text-align:left; }
+summary { cursor:pointer; color:var(--gold); text-align:center; }
+details ol { margin-top:14px; }
+.precios-final dl { max-width:520px; margin:20px auto 0; text-align:left; }
+.precios-final dl div { display:flex; justify-content:space-between; align-items:baseline; gap:16px; padding:18px 0; border-bottom:1px solid #34343d; }
+.precios-final dd { font-size:2rem; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums; }
+.precios-final .monedas { margin-top:18px; }
+footer { margin-top:80px; }
+footer a { margin:0 10px; }
+@media (max-width:800px){
+  .portada { grid-template-columns:1fr; min-height:0; padding-top:24px; gap:28px; }
+  .ventana-demo { transform:rotateX(8deg) scale(.97); }
+  .instancias { grid-template-columns:1fr; }
+}
+@media (prefers-reduced-motion:reduce){
+  html { scroll-behavior:auto; }
+  .ventana-demo { animation:none; transition:none; }
+}

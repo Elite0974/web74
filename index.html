@@ -2,60 +2,87 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
 <script src="js/principal.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launcher 74 — Descargar</title>
-<meta name="description" content="Descargá la versión de prueba de Launcher 74, un launcher de Minecraft personalizado.">
+<title>Launcher 74 — Diseñá tu launcher de Minecraft</title>
+<meta name="description" content="Diseñá tu launcher de Minecraft, probá uno personalizado y mirá los precios.">
 <link rel="icon" href="img/logo.png">
 <link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="inicio.css">
 </head>
-<body>
-<main>
-  <p class="volver" id="irCuenta"><a href="cuenta.html">Mi cuenta</a></p>
-  <img class="logo" src="img/logo.png" alt="Logo de Launcher 74">
-  <h1>Launcher 74</h1>
-  <p class="lead">Versión de prueba de un launcher de Minecraft personalizado para eventos y servidores, con mods y menús propios.</p>
-  <a class="btn" href="https://github.com/Elite0974/web74/releases/latest/download/Launcher-74-setup-1.0.6.exe">Descargar para Windows</a>
-  <p class="meta">Versión 1.0.6 · Windows de 64 bits</p>
-
-  <h2>Tu propio launcher</h2>
-  <div class="monedas"><button type="button" data-moneda="ARS">Pesos</button> <button type="button" data-moneda="USD">Dólares</button></div>
-  <div class="tarjetas">
-    <div class="caja">Launcher personalizado<strong data-precio="launcher">US$ 10</strong>por cada launcher<br><a class="btn" href="cuenta.html">Pedir</a></div>
-    <div class="caja">Instancia<strong data-precio="instancia">US$ 5</strong>por cada instancia<br><a class="btn" href="cuenta.html">Pedir</a></div>
-  </div>
-  <p class="nota">En tu primera compra pagás el launcher y la primera instancia va gratis.</p>
-
-  <h2>Diseñá tu launcher</h2>
-  <p class="lead">Acomodá los botones, elegí fondos y recorré cada pantalla. Después mandanos tu idea.</p>
-  <a class="btn" href="disenar.html">Abrir el diseñador</a>
-
-  <h2>Cada instancia tiene su propio menú</h2>
-  <div class="grid">
-    <figure><img src="img/evento-1.jpg" alt="Fondo del menú de Evento 1"><figcaption>Evento 1</figcaption></figure>
-    <figure><img src="img/evento-2.jpg" alt="Fondo del menú de Evento 2"><figcaption>Evento 2</figcaption></figure>
-    <figure><img src="img/test.jpg" alt="Fondo del menú de Test"><figcaption>Test</figcaption></figure>
-  </div>
-
-  <h2>Cómo instalar</h2>
-  <ol>
-    <li>Descargá el instalador y abrilo.</li>
-    <li>El instalador no tiene firma digital, así que Windows puede mostrar un aviso. Si confiás en la descarga, elegí <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</li>
-    <li>Entrá con una cuenta sin premium o con tu cuenta de Microsoft.</li>
-    <li>Elegí una instancia y apretá <strong>Jugar</strong>. La primera vez descarga los archivos del juego.</li>
-  </ol>
-
-  <nav>
-    <a href="https://discord.gg/ee9wczxFyJ">Discord</a>
-    <a href="https://www.youtube.com/@Elite-0974">YouTube</a>
-    <a href="https://x.com/Elite0974">X</a>
-    <a href="https://www.instagram.com/elite0974/">Instagram</a>
+<body class="inicio">
+<header class="menu">
+  <a class="marca" href="./"><img src="img/logo.png" alt="" width="34" height="34">Launcher 74</a>
+  <nav aria-label="Principal">
+    <a class="primero" href="disenar.html" data-abrir>Diseñá el tuyo</a>
+    <a href="#probar">Probar</a>
+    <a href="#precios">Precios</a>
+    <a href="cuenta.html">Mi cuenta</a>
   </nav>
-  <footer>Hecho por Elite0974. No es un producto oficial de Minecraft ni está asociado con Mojang o Microsoft.</footer>
+</header>
+
+<main>
+  <section class="portada">
+    <div class="presentacion">
+      <h1>Tu launcher,<br>a tu manera</h1>
+      <p>Mové los botones, poné tu fondo y armá tus pestañas. Lo ves funcionando antes de pedirlo.</p>
+      <a class="btn" href="disenar.html" data-abrir>Diseñar mi launcher</a>
+    </div>
+    <div class="escena" aria-hidden="true">
+      <div class="ventana-demo" id="demo">
+        <div class="demo-barra"><i></i><i></i><i></i></div>
+        <div class="demo-pantalla">
+          <img src="img/evento-1.jpg" alt="">
+          <b class="demo-titulo">Mi launcher</b>
+          <span class="demo-jugar">JUGAR</span>
+          <span class="demo-menu"><i>Instancias</i><i>Ajustes</i><i>Cuenta</i></span>
+          <span class="demo-forma"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="probar" class="probar">
+    <h2>Probá un launcher personalizado</h2>
+    <p class="bajada">Descargá el de muestra: tres instancias, cada una con su propio menú.</p>
+    <a class="btn" href="https://github.com/Elite0974/web74/releases/latest/download/Launcher-74-setup-1.0.6.exe">Descargar para Windows</a>
+    <p class="meta">Versión 1.0.6 · Windows de 64 bits</p>
+    <div class="instancias">
+      <figure><img src="img/evento-1.jpg" width="1280" height="720" alt="Fondo del menú de Evento 1" loading="lazy"><figcaption>Evento 1</figcaption></figure>
+      <figure><img src="img/evento-2.jpg" width="1280" height="720" alt="Fondo del menú de Evento 2" loading="lazy"><figcaption>Evento 2</figcaption></figure>
+      <figure><img src="img/test.jpg" width="1280" height="720" alt="Fondo del menú de Test" loading="lazy"><figcaption>Test</figcaption></figure>
+    </div>
+    <details>
+      <summary>Cómo instalarlo</summary>
+      <ol>
+        <li>Descargá el instalador y abrilo.</li>
+        <li>No tiene firma digital, así que Windows puede mostrar un aviso. Si confiás en la descarga, elegí <strong>Más información</strong> y después <strong>Ejecutar de todas formas</strong>.</li>
+        <li>Entrá con una cuenta sin premium o con tu cuenta de Microsoft.</li>
+        <li>Elegí una instancia y apretá <strong>Jugar</strong>. La primera vez descarga los archivos del juego.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section id="precios" class="precios-final">
+    <h2>Precios</h2>
+    <div class="monedas"><button type="button" data-moneda="ARS">Pesos</button> <button type="button" data-moneda="USD">Dólares</button></div>
+    <dl>
+      <div><dt>Launcher personalizado</dt><dd data-precio="launcher">US$ 10</dd></div>
+      <div><dt>Cada instancia</dt><dd data-precio="instancia">US$ 5</dd></div>
+    </dl>
+    <p class="nota">En tu primera compra, una instancia va gratis con el launcher.</p>
+    <a class="btn" href="cuenta.html">Hacer un pedido</a>
+  </section>
+
+  <footer>
+    <p><a href="https://discord.gg/ee9wczxFyJ">Discord</a> <a href="https://www.youtube.com/@Elite-0974">YouTube</a> <a href="https://x.com/Elite0974">X</a> <a href="https://www.instagram.com/elite0974/">Instagram</a></p>
+    <p>Hecho por Elite0974. No es un producto oficial de Minecraft ni está asociado con Mojang o Microsoft.</p>
+  </footer>
 </main>
 <script src="js/moneda.js"></script>
 <script src="js/config.js"></script>
 <script src="js/visita.js"></script>
+<script src="js/inicio.js"></script>
 </body>
 </html>
