@@ -56,16 +56,16 @@
         <div class="caja"><strong id="visitasSemana">0</strong><span>Últimos 7 días</span></div>
         <div class="caja"><strong id="visitasTotal">0</strong><span>En total</span></div>
       </div>
-      <h2>Mensajes</h2>
-      <ul id="listaChats" class="lista"></ul>
-      <section class="caja chat" id="chatDueno" hidden></section>
       <h2>Diseños recibidos</h2>
       <ul id="listaDisenos" class="lista"></ul>
     </section>
 
     <p><a href="disenar.html">Diseñá tu launcher →</a></p>
 
-    <section class="caja chat" id="chatCliente" hidden></section>
+    <section class="caja" id="ticket" hidden>
+      <p>¿Querés contarme cómo lo imaginás? Sacá un ticket en nuestro Discord.</p>
+      <a class="boton principal" href="https://discord.gg/6gEHDvkcK3" target="_blank" rel="noopener noreferrer">Sacá ticket y contame más sobre tu launcher</a>
+    </section>
 
     <h2>Tus launchers</h2>
     <ul id="listaLaunchers" class="lista"></ul>
@@ -79,6 +79,7 @@
         <label>Launchers <input id="cantLaunchers" type="number" min="0" max="10" value="1"></label>
         <label>Instancias <input id="cantInstancias" type="number" min="0" max="30" value="1"></label>
       </div>
+      <label class="tilde"><input type="checkbox" id="conWeb"> Página web para descargar tu launcher (opcional) · <strong data-precio="web">US$ 13</strong></label>
       <p class="total">Total estimado: <strong id="total">US$ 10</strong></p>
       <p class="nota">Mercado Pago cobra en pesos argentinos. PayPal cobra en dólares y es para pagar desde fuera de Argentina.</p>
       <button type="button" class="btn" id="pedir">Registrar pedido</button>
@@ -98,7 +99,6 @@
 <script src="js/config.js"></script>
 <script src="js/visita.js"></script>
 <script src="js/moneda.js"></script>
-<script src="js/chat.js"></script>
 <script src="js/cuenta.js"></script>
 </body>
 </html>

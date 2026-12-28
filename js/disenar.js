@@ -60,6 +60,15 @@ const SONIDOS = ['sonido', 'sonidojugar']
 const MAX_SEGUNDOS = 3
 
 let diseno, pantalla = 'inicio', elegido = null, probando = false, ajeno = false
+// Con Ctrl + clic se eligen varios; grupo queda vacío cuando hay uno solo.
+let grupo = []
+const marcado = id => elegido === id || grupo.includes(id)
+const elegidos = () => grupo.length ? grupo : elegido ? [elegido] : []
+const esForma = id => id.startsWith('forma:')
+const objeto = id => esForma(id) ? diseno.formas[pantalla][Number(id.slice(6))] : diseno.pantallas[pantalla][id]
+const tipoDe = id => esForma(id) ? (objeto(id).f === 'texto' ? 'texto' : 'forma') : ELEMENTOS[pantalla][id].tipo
+const tieneTexto = id => !['logo', 'forma'].includes(tipoDe(id))
+const enNegrita = id => objeto(id).fn ?? negritaInicial(tipoDe(id))
 const blobs = {}, urls = {}
 
 const FORMAS = { rectangulo: 'Rectángulo', redondeado: 'Redondeado', circulo: 'Círculo', anillo: 'Anillo', triangulo: 'Triángulo', rombo: 'Rombo',
@@ -80,6 +89,7 @@ function copiarFormato(destino, origen){
     for(const f of FORMATOS) if(typeof origen[f] === 'boolean') destino[f] = origen[f]
     // l es la letra propia; sin ella se usa la general.
     if(LISTAS.letra.includes(origen.l)) destino.l = origen.l
+    if(/^#[0-9a-f]{6}$/.test(origen.tc)) destino.tc = origen.tc
     return destino
 }
 function formatear(n, g){
@@ -150,8 +160,43 @@ function avisar(texto, error = false){
     $('aviso').hidden = !texto
 }
 
+// Para deshacer: cada entrada es el diseño tal como estaba antes de un cambio.
+const historial = []
+let ultimo = '', momento = 0
+
 function guardarBorrador(){
-    if(!ajeno) localStorage.setItem('diseno74', JSON.stringify(diseno))
+    if(ajeno) return
+    const ahora = JSON.stringify(diseno)
+    if(ahora !== ultimo){
+        // Lo que cambia muy seguido (una barra que se arrastra) cuenta como un solo paso.
+        if(Date.now() - momento > 500) historial.push(ultimo)
+        if(historial.length > 60) historial.shift()
+        momento = Date.now()
+        ultimo = ahora
+    }
+    localStorage.setItem('diseno74', ahora)
+    $('deshacer').disabled = !historial.length
+}
+
+function deshacer(){
+    if(ajeno || !historial.length) return
+    diseno = limpiar(JSON.parse(historial.pop()))
+    for(const a of Object.keys(diseno.archivos)) diseno.archivos[a] = !!blobs[a]
+    ultimo = JSON.stringify(diseno)
+    momento = 0
+    if(!activa(pantalla)) pantalla = 'inicio'
+    elegido = null
+    localStorage.setItem('diseno74', ultimo)
+    $('deshacer').disabled = !historial.length
+    llenarControles()
+    pintar()
+}
+
+function guardarAhora(){
+    if(ajeno) return
+    guardarBorrador()
+    avisar('Diseño guardado en este navegador.')
+    setTimeout(() => { if($('aviso').textContent === 'Diseño guardado en este navegador.') avisar('') }, 2500)
 }
 
 function crear(tipo, clase, texto){
@@ -240,7 +285,7 @@ function nodo(id){
         const texto = g.texto || (PROPIAS.includes(pantalla) ? nombrePantalla(pantalla) : diseno.nombre || 'Mi launcher')
         n = crear('div', 'titulo-vista', g.k ? undefined : texto)
         if(g.k){
-            n.append(textoCurvo(texto, g.k, diseno.color))
+            n.append(textoCurvo(texto, g.k, g.tc || diseno.color))
             formatear(n.querySelector('text'), g)
         }
     } else if(base.tipo === 'panel'){
@@ -257,16 +302,20 @@ function nodo(id){
         if(diseno.textura === 'imagen' && urls.boton) n.style.backgroundImage = `url("${urls.boton}")`
     }
     // El marco lleva la posición y las manijas; así las formas recortadas no las tapan.
-    marco = crear('div', `el${elegido === id ? ' marcado' : ''}`)
+    marco = crear('div', `el${marcado(id) ? ' marcado' : ''}`)
     marco.dataset.id = id
     dimensionar(n, base.tipo, g)
     if(base.tipo !== 'logo') formatear(n, g)
+    if(base.tipo !== 'logo' && g.tc){
+        n.style.color = g.tc
+        if(diseno.textura === 'letradeg') n.style.background = 'none'
+    }
     if(base.tipo === 'panel'){
         marco.style.width = n.style.width
         n.style.width = '100%'
     }
     marco.append(n)
-    if(elegido === id && !probando && !ajeno){
+    if(elegido === id && !grupo.length && !probando && !ajeno){
         if(base.tipo !== 'titulo' || g.k) manija(marco, 1, 0)
         if(base.tipo !== 'titulo') manija(marco, 0, 1)
         manija(marco, 1, 1)
@@ -300,9 +349,9 @@ function nodoForma(f, i){
     relleno.style.opacity = f.o / 100
     n.append(relleno)
     medir(n, f)
-    if(elegido === n.dataset.id){
+    if(marcado(n.dataset.id)){
         n.classList.add('marcado')
-        if(!probando && !ajeno){
+        if(!probando && !ajeno && !grupo.length){
             for(const [hx, hy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) manija(n, hx, hy)
             rotador(n, f.x + f.w, f.y)
         }
@@ -318,6 +367,7 @@ function ubicar(n, g){
 }
 
 function pintar(){
+    if(!grupo.includes(elegido)) grupo = []
     const v = $('vista')
     for(const c of ['color', 'color2', 'fondo', 'texto']) v.style.setProperty(`--v-${c}`, diseno[c])
     v.style.setProperty('--v-angulo', `${diseno.angulo}deg`)
@@ -343,6 +393,7 @@ function pintar(){
     $('elegido').textContent = forma ? FORMAS[forma.f] : g ? ELEMENTOS[pantalla][elegido].nombre : 'ninguno'
     $('sinElegir').hidden = !!(g || forma)
     $('opcionesForma').hidden = !forma
+    $('centrar').hidden = $('alFrente').hidden = false
     if(forma){
         $('colorForma').value = forma.c
         $('opacidad').value = forma.o
@@ -359,12 +410,7 @@ function pintar(){
         if(document.activeElement !== $('rotulo')) $('rotulo').value = g.texto
     }
     const conTexto = forma ? forma.f === 'texto' : !!g && ELEMENTOS[pantalla][elegido].tipo !== 'logo'
-    $('formatos').hidden = $('opcionLetra').hidden = !conTexto
-    if(conTexto){
-        $('letraPropia').value = (forma || g).l ?? ''
-        const tipo = forma ? 'texto' : ELEMENTOS[pantalla][elegido].tipo
-        for(const f of FORMATOS) $(`formato_${f}`).classList.toggle('activa', f === 'fn' ? (forma || g).fn ?? negritaInicial(tipo) : !!(forma || g)[f])
-    }
+    pintarTexto(conTexto ? elegido : null)
     $('opcionBrillo').hidden = diseno.animacion !== 'brillo'
     if(forma){
         $('degradarForma').checked = !!forma.g
@@ -384,6 +430,31 @@ function pintar(){
         b.onclick = () => { diseno.pantallas[pantalla][id].v = true; elegido = id; cambio() }
         return b
     }))
+    if(grupo.length) pintarGrupo()
+}
+
+/** Formato, letra y color del texto, según lo que muestra el elemento de referencia. */
+function pintarTexto(id){
+    $('formatos').hidden = $('opcionLetra').hidden = $('opcionColor').hidden = !id
+    if(!id) return
+    const o = objeto(id), forma = esForma(id)
+    $('letraPropia').value = o.l ?? ''
+    $('colorTexto').value = forma ? o.c : o.tc ?? (tipoDe(id) === 'titulo' ? diseno.color : diseno.texto)
+    $('colorGeneral').hidden = forma || !o.tc
+    for(const f of FORMATOS) $(`formato_${f}`).classList.toggle('activa', f === 'fn' ? enNegrita(id) : !!o[f])
+}
+
+/** Con varios elegidos solo se muestra lo que se puede cambiar en conjunto. */
+function pintarGrupo(){
+    const elementos = grupo.filter(id => !esForma(id)), formas = grupo.filter(esForma)
+    $('elegido').textContent = `${grupo.length} cosas`
+    $('opcionesElemento').hidden = !elementos.length
+    for(const c of ['an', 'al']) $(`el_${c}`).parentElement.hidden = false
+    $('el_k').parentElement.hidden = $('rotulo').parentElement.hidden = $('centrar').hidden = true
+    $('opcionesForma').hidden = !formas.length
+    for(const id of ['degradarForma', 'color2Forma', 'curvaForma', 'grosorForma', 'textoForma']) $(id).parentElement.hidden = true
+    $('alFrente').hidden = true
+    pintarTexto(grupo.find(tieneTexto) ?? null)
 }
 
 function cambio(){ pintar(); guardarBorrador() }
@@ -499,7 +570,7 @@ function jugar(){
 $('capa').addEventListener('pointerdown', ev => {
     let n = ev.target.closest('.el, .forma')
     if(!n){
-        if(elegido && !probando){ elegido = null; pintar() }
+        if(elegido && !probando && !ev.ctrlKey && !ev.metaKey){ elegido = null; pintar() }
         return
     }
     const id = n.dataset.id
@@ -516,8 +587,13 @@ $('capa').addEventListener('pointerdown', ev => {
         return
     }
     ev.preventDefault()
-    elegido = id
     if(ajeno) return
+    if(ev.ctrlKey || ev.metaKey) return alternar(id)
+    if(grupo.includes(id)){
+        elegido = id
+        return moverGrupo(ev)
+    }
+    elegido = id
     if(ev.target.classList.contains('rotar')) return girar(ev, n)
     if(id.startsWith('forma:')) return arrastrarForma(ev)
     if(ev.target.classList.contains('asa')) return escalar(ev)
@@ -544,6 +620,41 @@ $('capa').addEventListener('pointerdown', ev => {
     window.addEventListener('pointerup', soltar)
     window.addEventListener('pointercancel', soltar)
 })
+
+/** Suma o quita algo de la selección. */
+function alternar(id){
+    let lista = elegidos().slice()
+    lista = lista.includes(id) ? lista.filter(x => x !== id) : [...lista, id]
+    elegido = lista.includes(id) ? id : lista[lista.length - 1] ?? null
+    grupo = lista.length > 1 ? lista : []
+    pintar()
+}
+
+/** Arrastra juntas todas las cosas elegidas. */
+function moverGrupo(ev){
+    pintar()
+    const marco = $('capa').getBoundingClientRect()
+    const inicio = [ev.clientX, ev.clientY]
+    const partes = grupo.map(id => {
+        const n = $('capa').querySelector(`[data-id="${id}"]`), o = objeto(id)
+        return { n, o, id, x: o.x, y: o.y, ancho: n.offsetWidth, alto: n.offsetHeight }
+    })
+    const limitar = (v, max) => Math.round(Math.min(max, Math.max(0, v)) * 10) / 10
+    seguir(m => {
+        const dx = m.clientX - inicio[0], dy = m.clientY - inicio[1]
+        for(const p of partes){
+            if(esForma(p.id)){
+                p.o.x = limitar(p.x + dx / marco.width * 100, 100 - p.o.w)
+                p.o.y = limitar(p.y + dy / marco.height * 100, 100 - p.o.h)
+                medir(p.n, p.o)
+            } else {
+                if(marco.width > p.ancho) p.o.x = limitar(p.x + dx / (marco.width - p.ancho) * 100, 100)
+                if(marco.height > p.alto) p.o.y = limitar(p.y + dy / (marco.height - p.alto) * 100, 100)
+                ubicar(p.n, p.o)
+            }
+        }
+    })
+}
 
 /** Sigue el puntero hasta que se suelta. */
 function seguir(mover){
@@ -639,34 +750,68 @@ for(const [tipo, nombre] of Object.entries(FORMAS)){
     }
     $('agregarForma').append(b)
 }
-$('colorForma').oninput = () => { formaElegida().c = $('colorForma').value; cambio() }
-$('opacidad').oninput = () => { formaElegida().o = Number($('opacidad').value); cambio() }
+$('colorForma').oninput = () => { for(const id of elegidos().filter(esForma)) objeto(id).c = $('colorForma').value; cambio() }
+$('opacidad').oninput = () => { for(const id of elegidos().filter(esForma)) objeto(id).o = Number($('opacidad').value); cambio() }
 $('alFrente').onclick = () => { const f = formaElegida(); f.frente = !f.frente; cambio() }
-$('borrarForma').onclick = () => { diseno.formas[pantalla].splice(Number(elegido.slice(6)), 1); elegido = null; cambio() }
+$('borrarForma').onclick = () => {
+    const quitar = new Set(elegidos().filter(esForma))
+    diseno.formas[pantalla] = diseno.formas[pantalla].filter((f, i) => !quitar.has(`forma:${i}`))
+    elegido = null
+    cambio()
+}
 
 $('nombrePestana').oninput = () => { diseno.nombres[pantalla] = $('nombrePestana').value; cambio() }
 $('contenidoPestana').oninput = () => { diseno.contenido[pantalla] = $('contenidoPestana').value; cambio() }
 $('modoEditar').onclick = () => { probando = false; pintar() }
 $('modoProbar').onclick = () => { probando = true; elegido = null; pintar() }
 for(const f of FORMATOS) $(`formato_${f}`).onclick = () => {
-    const forma = formaElegida(), o = forma || diseno.pantallas[pantalla][elegido]
-    const tipo = forma ? 'texto' : ELEMENTOS[pantalla][elegido].tipo
-    o[f] = !(f === 'fn' ? o.fn ?? negritaInicial(tipo) : o[f])
+    const textos = elegidos().filter(tieneTexto)
+    const referencia = tieneTexto(elegido) ? elegido : textos[0]
+    const nuevo = !(f === 'fn' ? enNegrita(referencia) : objeto(referencia)[f])
+    for(const id of textos) objeto(id)[f] = nuevo
     cambio()
 }
 $('letraPropia').oninput = () => {
-    const o = formaElegida() || diseno.pantallas[pantalla][elegido]
-    if($('letraPropia').value) o.l = $('letraPropia').value
-    else delete o.l
+    for(const id of elegidos().filter(tieneTexto)){
+        if($('letraPropia').value) objeto(id).l = $('letraPropia').value
+        else delete objeto(id).l
+    }
     cambio()
 }
-for(const c of ['s', 'an', 'al', 'k']) $(`el_${c}`).oninput = () => { diseno.pantallas[pantalla][elegido][c] = Number($(`el_${c}`).value); cambio() }
+$('colorTexto').oninput = () => {
+    for(const id of elegidos().filter(tieneTexto)) objeto(id)[esForma(id) ? 'c' : 'tc'] = $('colorTexto').value
+    cambio()
+}
+$('colorGeneral').onclick = () => {
+    for(const id of elegidos()) delete objeto(id).tc
+    cambio()
+}
+for(const c of ['s', 'an', 'al', 'k']) $(`el_${c}`).oninput = () => {
+    for(const id of elegidos().filter(id => !esForma(id))) objeto(id)[c] = Number($(`el_${c}`).value)
+    cambio()
+}
 $('degradarForma').onchange = () => { const f = formaElegida(); f.g = $('degradarForma').checked; f.c2 = f.c2 ?? diseno.color2; cambio() }
 for(const [control, campo] of [['color2Forma', 'c2'], ['curvaForma', 'k'], ['grosorForma', 'gr'], ['textoForma', 't']]){
     $(control).oninput = () => { formaElegida()[campo] = ['k', 'gr'].includes(campo) ? Number($(control).value) : $(control).value; cambio() }
 }
 $('rotulo').oninput = () => { diseno.pantallas[pantalla][elegido].texto = $('rotulo').value; cambio() }
-$('ocultar').onclick = () => { diseno.pantallas[pantalla][elegido].v = false; elegido = null; cambio() }
+$('ocultar').onclick = () => {
+    for(const id of elegidos().filter(id => !esForma(id))) objeto(id).v = false
+    elegido = null
+    cambio()
+}
+$('deshacer').onclick = deshacer
+$('guardarLocal').onclick = guardarAhora
+document.addEventListener('keydown', ev => {
+    if(!(ev.ctrlKey || ev.metaKey) || ajeno) return
+    const tecla = ev.key.toLowerCase()
+    if(tecla === 's'){ ev.preventDefault(); guardarAhora() }
+    // Dentro de un cuadro de texto, Ctrl + Z deshace lo escrito, como siempre.
+    if(tecla === 'z' && !ev.shiftKey && !ev.target.matches?.('textarea, input:not([type=range], [type=color], [type=checkbox], [type=file])')){
+        ev.preventDefault()
+        deshacer()
+    }
+})
 $('centrar').onclick = () => { diseno.pantallas[pantalla][elegido].x = 50; cambio() }
 
 function llenarControles(){
@@ -756,6 +901,7 @@ async function recuperarArchivos(){
         usarArchivo(tipo, blob)
         diseno.archivos[tipo] = true
     }
+    ultimo = JSON.stringify(diseno)
     pintar()
     pintarSonidos()
 }
@@ -828,17 +974,6 @@ async function pedir(s, ruta, opciones){
 }
 const rpc = (s, nombre, cuerpo) => pedir(s, `/rest/v1/rpc/${nombre}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) })
 
-/** Chat de la conversación propia, o de la de un cliente cuando lo abre el dueño. */
-function abrirChat(cliente, titulo){
-    Chat.montar($('chat'), { cliente, titulo, rpc: async (nombre, cuerpo) => {
-        const s = await sesion()
-        if(!s) throw new Error('Iniciá sesión de nuevo.')
-        const res = await rpc(s, nombre, cuerpo)
-        const texto = await res.text()
-        return texto ? JSON.parse(texto) : null
-    } })
-}
-
 $('guardar').onclick = async () => {
     if(diseno.nombre.trim().length < 2) return avisar('Ponele un nombre de al menos 2 letras (en General).', true)
     $('guardar').disabled = true
@@ -868,7 +1003,7 @@ $('guardar').onclick = async () => {
             p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: ['redondeados', 'rectos', 'pildora'].includes(botones) ? botones : 'redondeados', p_menu: diseno.menu, p_comentario: diseno.comentario,
             p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma }
         })
-        if(fallidos.length) avisar('Diseño enviado, pero los sonidos no se pudieron subir. Avisanos por el chat.', true)
+        if(fallidos.length) avisar('Diseño enviado, pero los sonidos no se pudieron subir. Contanos por un ticket en Discord.', true)
         else avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
     } catch(err){
         avisar(`No se pudo enviar: ${err.message}`, true)
@@ -885,7 +1020,7 @@ $('empezar').onclick = () => {
 async function verCliente(id){
     ajeno = true
     $('editor').hidden = true
-    $('cartel').hidden = true
+    $('cartel').hidden = $('ticket').hidden = $('deshacer').hidden = $('guardarLocal').hidden = true
     $('elemento').hidden = $('gestion').hidden = true
     $('modoEditar').textContent = 'Ver'
     $('titulo').textContent = 'Diseño de un cliente'
@@ -895,7 +1030,6 @@ async function verCliente(id){
     const panel = await (await rpc(s, 'panel_dueno', {})).json()
     const d = panel?.disenos.find(x => x.user_id === id)
     if(!d) return avisar('No se encontró ese diseño.', true)
-    abrirChat(id, `Chat con ${d.cliente}`)
     diseno = limpiar({ ...d.datos, nombre: d.nombre, color: d.color, fondo: d.fondo, texto: d.texto, botones: d.datos?.botones || d.botones, menu: d.menu, comentario: d.comentario })
     pintar()
     const resumen = $('datosCliente')
@@ -940,11 +1074,11 @@ if(mini){
     window.addEventListener('storage', () => location.reload())
 }
 llenarControles()
+ultimo = JSON.stringify(diseno)
+$('deshacer').disabled = true
 pintar()
 if(ver) verCliente(ver).catch(err => avisar(err.message, true))
 else recuperarArchivos().catch(() => {})
 if(!ver && !mini) sesion().then(s => {
     $('sinSesion').hidden = !!s
-    $('chatSinSesion').hidden = !!s
-    if(s) abrirChat()
 }).catch(() => {})

@@ -92,7 +92,7 @@ input[type=file] { font-size:.85rem; }
 main { max-width:1100px; padding-top:20px; }
 main > h1 { font-size:2rem; margin-top:0; }
 main > .volver { margin-bottom:4px; }
-.caja, .disenador, .chat { max-width:900px; margin-left:auto; margin-right:auto; }
+.caja, .disenador { max-width:900px; margin-left:auto; margin-right:auto; }
 
 /* Modo diseñador a pantalla completa. */
 @media (min-width:900px){

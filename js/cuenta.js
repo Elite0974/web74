@@ -69,8 +69,9 @@ function calcular(){
     const l = Math.min(10, Math.max(0, Math.trunc(Number($('cantLaunchers').value) || 0)))
     const i = Math.min(30, Math.max(0, Math.trunc(Number($('cantInstancias').value) || 0)))
     const gratis = primeraCompra && l >= 1 ? 1 : 0
-    $('total').textContent = Moneda.formato(l * Moneda.precio('launcher') + (Math.max(i, gratis) - gratis) * Moneda.precio('instancia'))
-    return { l, i }
+    const web = $('conWeb').checked
+    $('total').textContent = Moneda.formato(l * Moneda.precio('launcher') + (Math.max(i, gratis) - gratis) * Moneda.precio('instancia') + (web ? Moneda.precio('web') : 0))
+    return { l, i, web }
 }
 
 function botonPagar(pedido){
@@ -155,9 +156,9 @@ function pintarPedidos(){
     lista('listaPedidos', pedidosActuales.map((p, i) => {
         // Cada cuenta numera sus pedidos desde 1; la referencia es el número único de la base.
         const numero = pedidosActuales.length - i
-        const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000
+        const enPesos = p.total_ars ?? p.launchers * 15000 + (p.instances - p.free_instances) * 5000 + (p.web ? 20000 : 0)
         const li = item(`Pedido ${numero} — ${Moneda.formato(Moneda.codigo() === 'ARS' ? enPesos : p.total_usd)} — ${p.status}`,
-            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''} · ref. ${p.id}`)
+            `${p.launchers} launcher(s), ${p.instances} instancia(s)${p.free_instances ? ' (1 gratis)' : ''}${p.web ? ', página web de descarga' : ''} · ref. ${p.id}`)
         if(p.status === 'pendiente') li.append(botonPagar(p), ' ', botonPaypal(p), ' ', botonDiscord(p, numero), ' ', botonCancelar(p, numero))
         return li
     }), 'Todavía no hiciste pedidos.')
@@ -196,13 +197,8 @@ async function cargarDueno(){
     try { datos = await api('/rest/v1/rpc/panel_dueno', { metodo: 'POST', cuerpo: {} }) }
     catch(e){ /* extras.sql todavía no se ejecutó */ }
     $('panelDueno').hidden = !datos
-    if(!datos){
-        // Los clientes tienen su conversación; el dueño responde desde el panel.
-        if($('chatCliente').hidden) Chat.montar($('chatCliente'), { rpc: rpcChat })
-        return
-    }
-    $('chatCliente').hidden = true
-    await cargarChats()
+    $('ticket').hidden = !!datos
+    if(!datos) return
     $('visitasHoy').textContent = datos.hoy
     $('visitasSemana').textContent = datos.semana
     $('visitasTotal').textContent = datos.total
@@ -229,32 +225,7 @@ async function cargarDueno(){
     }), 'Todavía no llegó ningún diseño.')
 }
 
-const rpcChat = async (nombre, cuerpo) => {
-    const res = await api(`/rest/v1/rpc/${nombre}`, { metodo: 'POST', cuerpo })
-    if(nombre === 'enviar_mensaje' && cuerpo.p_cliente) cargarChats()
-    return res
-}
-
-async function cargarChats(){
-    let chats = []
-    try { chats = await rpcChat('conversaciones', {}) || [] }
-    catch(e){ /* chat.sql todavía no se ejecutó */ }
-    lista('listaChats', chats.map(c => {
-        const li = item(`${c.nombre}${c.de_dueno ? '' : ' — sin responder'}`, c.texto)
-        const b = document.createElement('button')
-        b.type = 'button'
-        b.textContent = 'Abrir chat'
-        b.onclick = () => Chat.montar($('chatDueno'), { rpc: rpcChat, cliente: c.cliente, titulo: `Chat con ${c.nombre}` })
-        li.append(b)
-        return li
-    }), 'Todavía no hay mensajes.')
-}
-
 async function mostrar(){
-    if(!sesion){
-        Chat.detener()
-        for(const id of ['chatCliente', 'chatDueno']){ $(id).replaceChildren(); $(id).hidden = true }
-    }
     $('acceso').hidden = !!sesion
     $('panel').hidden = !sesion
     if(!sesion) return
@@ -345,10 +316,16 @@ $('archivo').onchange = () => accion($('salir'), async () => {
 
 $('cantLaunchers').oninput = calcular
 $('cantInstancias').oninput = calcular
+$('conWeb').onchange = calcular
 
 $('pedir').onclick = () => accion($('pedir'), async () => {
-    const { l, i } = calcular()
-    await api('/rest/v1/rpc/crear_pedido', { metodo: 'POST', cuerpo: { p_launchers: l, p_instances: i } })
+    const { l, i, web } = calcular()
+    // p_web solo se manda si se eligió: así los pedidos comunes funcionan aunque falte ejecutar web.sql.
+    try { await api('/rest/v1/rpc/crear_pedido', { metodo: 'POST', cuerpo: { p_launchers: l, p_instances: i, ...(web ? { p_web: true } : {}) } }) }
+    catch(e){
+        if(web && /function|schema cache/i.test(e.message)) throw new Error('La página web todavía no se puede pedir desde acá. Sacá un ticket en Discord.')
+        throw e
+    }
     await cargarPanel()
     avisar('Pedido registrado.')
 })

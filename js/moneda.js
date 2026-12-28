@@ -2,7 +2,7 @@
 // Muestra pesos en Argentina y dólares en el resto. Es solo lo que se VE:
 // lo que se cobra lo calcula el servidor (supabase/pagos.sql).
 window.Moneda = (() => {
-    const PRECIOS = { ARS: { launcher: 15000, instancia: 5000 }, USD: { launcher: 10, instancia: 5 } }
+    const PRECIOS = { ARS: { launcher: 15000, instancia: 5000, web: 20000 }, USD: { launcher: 10, instancia: 5, web: 13 } }
     const zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''
     const enArgentina = /^America\/(Argentina\/|Buenos_Aires|Cordoba|Catamarca|Jujuy|Mendoza)/.test(zona)
     let guardada = null

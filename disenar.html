@@ -22,7 +22,7 @@
 
   <div class="barra">
     <div class="pantallas" id="pantallas"></div>
-    <div class="modos"><button type="button" id="modoEditar" class="activa">Editar</button> <button type="button" id="modoProbar">Probar</button></div>
+    <div class="modos"><button type="button" id="deshacer" title="Deshacer (Ctrl + Z)">↶ Deshacer</button> <button type="button" id="guardarLocal" title="Guardar (Ctrl + S)">Guardar</button> <button type="button" id="modoEditar" class="activa">Editar</button> <button type="button" id="modoProbar">Probar</button></div>
   </div>
 
   <div id="gestion">
@@ -54,6 +54,10 @@
       <button type="button" id="centrar">Centrar a lo ancho</button>
     </div>
     <label id="opcionLetra" hidden>Letra de este texto <select id="letraPropia"><option value="">La general</option><option value="moderna">Moderna</option><option value="pixel">Píxel (estilo juego)</option><option value="bloques">De máquina</option><option value="clasica">Clásica</option><option value="impacto">Impacto</option><option value="redonda">Redonda</option><option value="divertida">Divertida</option><option value="manuscrita">Manuscrita</option></select></label>
+    <div class="fila" id="opcionColor" hidden>
+      <label>Color de este texto <input id="colorTexto" type="color"></label>
+      <button type="button" id="colorGeneral">Usar el color general</button>
+    </div>
     <div class="formatos" id="formatos" hidden role="group" aria-label="Formato del texto">
       <button type="button" id="formato_fn" title="Negrita"><b>N</b></button>
       <button type="button" id="formato_cu" title="Cursiva"><i>C</i></button>
@@ -73,7 +77,7 @@
       <button type="button" id="borrarForma">Borrar forma</button>
     </div>
     <div class="fila" id="ocultos"></div>
-    <p class="nota">Agregá formas y estiralas desde sus puntos blancos. Para rotar, arrastrá el triángulo.</p>
+    <p class="nota">Agregá formas y estiralas desde sus puntos blancos. Para rotar, arrastrá el triángulo. Con Ctrl + clic elegís varias cosas y las cambiás juntas.</p>
     <div class="fila" id="agregarForma"></div>
   </section>
 
@@ -84,7 +88,7 @@
       <div class="fila">
         <label>Color principal <input id="color" type="color" value="#ffcd64"></label>
         <label>Color oscuro <input id="fondo" type="color" value="#15151b"></label>
-        <label>Texto <input id="texto" type="color" value="#f2f2f4"></label>
+        <label>Texto general <input id="texto" type="color" value="#f2f2f4"></label>
       </div>
       <div class="fila">
         <label>Acomodo inicial <select id="menu"><option value="abajo">Menú abajo</option><option value="izquierda">Menú a la izquierda</option><option value="centro">Menú en el centro</option></select></label>
@@ -140,13 +144,14 @@
   </div>
 
   <section class="caja" id="datosCliente" hidden></section>
-  <section class="caja chat" id="chat" hidden></section>
-  <p class="nota" id="chatSinSesion" hidden>¿Dudas sobre el diseño? <a href="cuenta.html">Iniciá sesión</a> y vas a poder escribirnos acá.</p>
+  <section class="caja" id="ticket">
+    <p>¿Dudas o ideas? Sacá un ticket en nuestro Discord y contame más sobre tu launcher.</p>
+    <a class="boton principal" href="https://discord.gg/6gEHDvkcK3" target="_blank" rel="noopener noreferrer">Sacá ticket y contame más sobre tu launcher</a>
+  </section>
   </div>
 </main>
 <script src="js/config.js"></script>
 <script src="js/visita.js"></script>
-<script src="js/chat.js"></script>
 <script src="js/disenar.js"></script>
 </body>
 </html>
