@@ -23,6 +23,14 @@
     <div class="modos"><button type="button" id="modoEditar" class="activa">Editar</button> <button type="button" id="modoProbar">Probar</button></div>
   </div>
 
+  <div id="gestion">
+    <div class="fila" id="botonesPestanas"></div>
+    <div class="fila" id="datosPestana" hidden>
+      <label>Nombre de la pestaña <input id="nombrePestana" maxlength="16"></label>
+      <label class="ancho">Qué va adentro <input id="contenidoPestana" maxlength="120" placeholder="Reglas del servidor, tienda, ranking…"></label>
+    </div>
+  </div>
+
   <div id="vista" class="vista" aria-label="Vista previa">
     <video id="vistaVideo" muted loop autoplay playsinline hidden></video>
     <div id="capa"></div>
@@ -37,6 +45,7 @@
       <button type="button" id="ocultar">Ocultar</button>
       <button type="button" id="centrar">Centrar a lo ancho</button>
     </div>
+    <label id="opcionRotar" hidden>Rotación <input id="rotacion" type="range" min="0" max="359"></label>
     <div class="fila" id="opcionesForma" hidden>
       <label>Color <input id="colorForma" type="color"></label>
       <label>Opacidad <input id="opacidad" type="range" min="10" max="100"></label>

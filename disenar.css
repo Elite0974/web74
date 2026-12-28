@@ -51,3 +51,9 @@ input[type=file] { font-size:.85rem; }
 .editando .forma.marcado { outline:2px dashed #fff; }
 .asa { position:absolute; right:-9px; bottom:-9px; width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid #000; cursor:nwse-resize; }
 #elemento .fila + .fila { margin-top:8px; }
+#gestion { margin-top:10px; }
+#gestion .fila + .fila { margin-top:10px; }
+#gestion label { margin:0; }
+#gestion .ancho { flex:1; min-width:220px; }
+#opcionRotar { max-width:320px; margin-top:8px; }
+.contenido { white-space:pre-wrap; overflow-wrap:anywhere; }
