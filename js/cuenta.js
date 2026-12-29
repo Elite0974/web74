@@ -244,7 +244,7 @@ async function accion(boton, tarea){
 
 function pestana(registro){
     registrando = registro
-    $('campoNombre').hidden = !registro
+    $('campoNombre').hidden = $('campoAcepto').hidden = !registro
     $('enviar').textContent = registro ? 'Crear cuenta' : 'Iniciar sesión'
     $('clave').autocomplete = registro ? 'new-password' : 'current-password'
     $('verRegistro').classList.toggle('activa', registro)
@@ -262,7 +262,10 @@ $('formAcceso').onsubmit = e => {
         if(!email || password.length < 8) throw new Error('Completá el correo y una contraseña de al menos 8 caracteres.')
         if(registrando){
             if(!NOMBRE_VALIDO.test(nombre)) throw new Error('El nombre debe tener de 2 a 24 letras o números.')
-            const res = await api('/auth/v1/signup', { metodo: 'POST', cuerpo: { email, password, data: { display_name: nombre } } })
+            if(!$('acepto').checked) throw new Error('Para crear la cuenta tenés que aceptar los términos.')
+            // Queda registrado qué versión de los términos se aceptó y cuándo.
+            const data = { display_name: nombre, terminos: '2026-12-29', acepto_en: new Date().toISOString() }
+            const res = await api('/auth/v1/signup', { metodo: 'POST', cuerpo: { email, password, data } })
             if(!res.access_token){
                 pestana(false)
                 avisar('Si el correo es válido, te llega un enlace para confirmar la cuenta. Después iniciá sesión.')

@@ -27,6 +27,7 @@
       </label>
       <label>Correo <input id="correo" type="email" autocomplete="email" required></label>
       <label>Contraseña <input id="clave" type="password" autocomplete="current-password" minlength="8" required></label>
+      <label class="tilde" id="campoAcepto" hidden><input type="checkbox" id="acepto"> <span>Tengo 13 años o más (si soy menor de 18, con permiso de un adulto) y acepto los <a href="terminos.html" target="_blank">términos</a> y la <a href="privacidad.html" target="_blank">política de privacidad</a>.</span></label>
       <button class="btn" id="enviar">Iniciar sesión</button>
       <button type="button" class="enlace" id="olvide">Olvidé mi contraseña</button>
     </form>
@@ -98,6 +99,7 @@
     <h2>Tus pedidos</h2>
     <ul id="listaPedidos" class="lista"></ul>
   </div>
+  <p class="legales"><a href="terminos.html">Términos</a> <a href="privacidad.html">Privacidad</a> <a class="arrepentimiento" href="terminos.html#arrepentimiento">Botón de arrepentimiento</a></p>
 </main>
 <dialog id="ventanaDiscord" class="ventana" aria-labelledby="tituloDiscord">
   <h2 id="tituloDiscord">Arreglar por Discord</h2>

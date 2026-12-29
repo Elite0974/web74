@@ -82,3 +82,11 @@
   label.tilde { display:flex; align-items:center; gap:8px; margin-top:12px; }
   label.tilde input { width:auto; margin:0; }
   button.enlace { display:block; margin:12px auto 0; padding:8px; border:0; background:none; color:var(--gold); text-decoration:underline; }
+  main.legal, main.legal h1, main.legal h2, main.legal p { text-align:left; }
+  main.legal h2 { margin-top:28px; font-size:1.25rem; }
+  main.legal ul { padding-left:20px; }
+  .legales { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; }
+  .legales a { display:inline-block; padding:8px 4px; }
+  .legales a.arrepentimiento { padding:8px 14px; border:1px solid var(--gold); border-radius:8px; text-decoration:none; }
+  label.tilde[hidden] { display:none; }
+  label.tilde input { flex:none; }
