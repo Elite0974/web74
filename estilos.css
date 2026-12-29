@@ -81,3 +81,4 @@
   @media (max-width:480px){ .menu nav { gap:6px 14px; font-size:.92rem; } }
   label.tilde { display:flex; align-items:center; gap:8px; margin-top:12px; }
   label.tilde input { width:auto; margin:0; }
+  button.enlace { display:block; margin:12px auto 0; padding:8px; border:0; background:none; color:var(--gold); text-decoration:underline; }

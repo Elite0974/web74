@@ -28,6 +28,16 @@
       <label>Correo <input id="correo" type="email" autocomplete="email" required></label>
       <label>Contraseña <input id="clave" type="password" autocomplete="current-password" minlength="8" required></label>
       <button class="btn" id="enviar">Iniciar sesión</button>
+      <button type="button" class="enlace" id="olvide">Olvidé mi contraseña</button>
+    </form>
+  </section>
+
+  <section id="nuevaClave" class="caja angosta" hidden>
+    <h2>Elegí una contraseña nueva</h2>
+    <form id="formClave" novalidate>
+      <label>Contraseña nueva <input id="claveNueva" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Repetila <input id="claveRepetida" type="password" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn" id="cambiarClave">Guardar contraseña</button>
     </form>
   </section>
 

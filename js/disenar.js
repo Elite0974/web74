@@ -62,6 +62,8 @@ const MAX_SEGUNDOS = 3
 let diseno, pantalla = 'inicio', elegido = null, probando = false, ajeno = false
 // Con Ctrl + clic se eligen varios; grupo queda vacío cuando hay uno solo.
 let grupo = []
+// «Elegir varios»: hace de Ctrl en las pantallas táctiles.
+let sumando = false
 const marcado = id => elegido === id || grupo.includes(id)
 const elegidos = () => grupo.length ? grupo : elegido ? [elegido] : []
 const esForma = id => id.startsWith('forma:')
@@ -570,7 +572,7 @@ function jugar(){
 $('capa').addEventListener('pointerdown', ev => {
     let n = ev.target.closest('.el, .forma')
     if(!n){
-        if(elegido && !probando && !ev.ctrlKey && !ev.metaKey){ elegido = null; pintar() }
+        if(elegido && !probando && !ev.ctrlKey && !ev.metaKey && !sumando){ elegido = null; pintar() }
         return
     }
     const id = n.dataset.id
@@ -588,7 +590,7 @@ $('capa').addEventListener('pointerdown', ev => {
     }
     ev.preventDefault()
     if(ajeno) return
-    if(ev.ctrlKey || ev.metaKey) return alternar(id)
+    if(ev.ctrlKey || ev.metaKey || sumando) return alternar(id)
     if(grupo.includes(id)){
         elegido = id
         return moverGrupo(ev)
@@ -801,6 +803,11 @@ $('ocultar').onclick = () => {
     cambio()
 }
 $('deshacer').onclick = deshacer
+$('sumar').onclick = () => {
+    sumando = !sumando
+    $('sumar').classList.toggle('activa', sumando)
+    $('sumar').setAttribute('aria-pressed', sumando)
+}
 $('guardarLocal').onclick = guardarAhora
 document.addEventListener('keydown', ev => {
     if(!(ev.ctrlKey || ev.metaKey) || ajeno) return

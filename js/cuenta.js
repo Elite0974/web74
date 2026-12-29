@@ -249,6 +249,7 @@ function pestana(registro){
     $('clave').autocomplete = registro ? 'new-password' : 'current-password'
     $('verRegistro').classList.toggle('activa', registro)
     $('verEntrar').classList.toggle('activa', !registro)
+    $('olvide').hidden = registro
     avisar('')
 }
 $('verEntrar').onclick = () => pestana(false)
@@ -274,6 +275,36 @@ $('formAcceso').onsubmit = e => {
         $('clave').value = ''
         await mostrar()
     })
+}
+
+$('olvide').onclick = () => accion($('olvide'), async () => {
+    const email = $('correo').value.trim()
+    if(!email) throw new Error('Escribí tu correo arriba y volvé a apretar «Olvidé mi contraseña».')
+    await api(`/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { metodo: 'POST', cuerpo: { email } })
+    avisar('Si hay una cuenta con ese correo, te llega un enlace para cambiar la contraseña.')
+})
+
+$('formClave').onsubmit = e => {
+    e.preventDefault()
+    accion($('cambiarClave'), async () => {
+        const password = $('claveNueva').value
+        if(password.length < 8) throw new Error('La contraseña necesita al menos 8 caracteres.')
+        if(password !== $('claveRepetida').value) throw new Error('Las dos contraseñas no coinciden.')
+        await api('/auth/v1/user', { metodo: 'PUT', cuerpo: { password } })
+        $('formClave').reset()
+        $('nuevaClave').hidden = true
+        await mostrar()
+        avisar('Contraseña cambiada.')
+    })
+}
+
+/** Al volver del enlace de «Olvidé mi contraseña» se pide la nueva antes de mostrar la cuenta. */
+async function recuperar(datos){
+    sesion = { access: datos.get('access_token'), refresh: datos.get('refresh_token'), vence: Date.now() + 5 * 60 * 1000 }
+    const usuario = await api('/auth/v1/user')
+    guardarSesion({ access_token: sesion.access, refresh_token: sesion.refresh, expires_in: Number(datos.get('expires_in')) || 3600, user: usuario })
+    $('acceso').hidden = $('panel').hidden = true
+    $('nuevaClave').hidden = false
 }
 
 $('salir').onclick = () => accion($('salir'), async () => {
@@ -333,8 +364,17 @@ $('pedir').onclick = () => accion($('pedir'), async () => {
 if(!URL_BASE || !CLAVE){
     avisar('Las cuentas se activan muy pronto. Mientras tanto, escribinos por Discord.')
 } else {
-    // El enlace de confirmación vuelve con datos en la dirección: se borran.
+    // Los enlaces de los correos vuelven con datos en la dirección: se leen y se borran.
+    const vuelta = new URLSearchParams(location.hash.slice(1))
     if(location.hash) history.replaceState(null, '', location.pathname)
-    try { sesion = JSON.parse(sessionStorage.getItem('sesion74')) } catch(e){ sesion = null }
-    mostrar().catch(e => { guardarSesion(null); $('acceso').hidden = false; $('panel').hidden = true; avisar(e.message, true) })
+    const fallo = e => { guardarSesion(null); $('acceso').hidden = false; $('panel').hidden = true; avisar(e.message, true) }
+    if(vuelta.get('type') === 'recovery' && vuelta.get('access_token')){
+        recuperar(vuelta).catch(() => fallo(new Error('Ese enlace venció o ya se usó. Pedí uno nuevo.')))
+    } else {
+        try { sesion = JSON.parse(sessionStorage.getItem('sesion74')) } catch(e){ sesion = null }
+        mostrar().then(() => {
+            if(vuelta.get('type') === 'signup') avisar('¡Cuenta confirmada! Ya podés iniciar sesión.')
+            else if(vuelta.get('error')) avisar('Ese enlace venció o ya se usó. Pedí uno nuevo.', true)
+        }).catch(fallo)
+    }
 }

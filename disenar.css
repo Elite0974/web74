@@ -140,3 +140,12 @@ body.mini { margin:0; overflow:hidden; background:#15151b; }
 .vista .el > .letra-divertida, .vista .curvo text.letra-divertida { font-family:"Comic Sans MS","Comic Neue",cursive; }
 .vista .el > .letra-redonda, .vista .curvo text.letra-redonda { font-family:"Trebuchet MS",Verdana,sans-serif; }
 .vista .el > .letra-manuscrita, .vista .curvo text.letra-manuscrita { font-family:"Segoe Script","Brush Script MT",cursive; }
+.formas { margin-top:12px; }
+.formas summary { cursor:pointer; padding:10px 0; color:var(--gold); font-weight:700; }
+#sumar { margin-top:10px; }
+#sumar.activa { border-color:var(--gold); color:var(--gold); }
+/* En pantallas angostas la vista previa queda fija arriba mientras se tocan los controles. */
+@media (max-width:899px) {
+  body.estudio:not(.mini) .lienzo { display:contents; }
+  body.estudio:not(.mini) .lienzo .vista { position:sticky; top:6px; z-index:5; box-shadow:0 10px 24px #000c; }
+}

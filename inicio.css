@@ -16,13 +16,13 @@ body.inicio main { max-width:1160px; padding-top:8px; }
 .demo-barra { display:flex; gap:6px; padding:9px 12px; }
 .demo-barra i { width:9px; height:9px; border-radius:50%; background:#4a4a55; }
 .demo-pantalla { position:relative; aspect-ratio:16/9; container-type:inline-size; }
-.demo-pantalla img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:brightness(.45) blur(8px); transform:scale(1.15); }
-.demo-pantalla > :not(img) { position:absolute; font-size:2.6cqw; }
-.demo-titulo { top:14%; left:50%; translate:-50%; font-size:5.6cqw !important; color:var(--gold); white-space:nowrap; }
+.demo-pantalla { background:radial-gradient(ellipse at 50% 55%,#3a2a0e 0%,#15151b 65%); }
+.demo-logo { position:absolute; top:8%; left:50%; translate:-50%; width:11%; border-radius:18%; }
+.demo-pantalla > :not(img, iframe) { position:absolute; font-size:2.6cqw; }
+.demo-titulo { top:32%; left:50%; translate:-50%; font-size:5.6cqw !important; color:var(--gold); white-space:nowrap; }
 .demo-jugar { top:52%; left:50%; translate:-50%; padding:.6em 2.4em; border-radius:.6em; background:var(--gold); color:#1b1204; font-weight:800; font-size:3.4cqw !important; }
 .demo-menu { bottom:7%; left:0; right:0; display:flex; justify-content:center; gap:1em; }
 .demo-menu i { font-style:normal; padding:.45em 1.1em; border:2px solid var(--gold); border-radius:.6em; background:#15151bd9; }
-.demo-forma { width:14%; aspect-ratio:1; right:8%; top:30%; background:var(--gold); opacity:.8; rotate:18deg; border-radius:.5em; }
 .ventana-demo.expandida { position:fixed; z-index:50; display:flex; flex-direction:column; margin:0; transform:none; animation:none; transition:none; box-shadow:0 30px 80px #000c; }
 .expandida .demo-pantalla { flex:1; aspect-ratio:auto; }
 .abriendo .presentacion, .abriendo .menu { opacity:0; transition:opacity .3s; }

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<body style="margin:0;padding:0;background:#0b0b0e;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0b0e"><tr><td align="center" style="padding:24px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#15151b" style="max-width:520px;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">
+    <tr><td><img src="https://web74.vercel.app/img/compartir.png" width="520" alt="Launcher 74" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+    <tr><td align="center" style="padding:28px 28px 8px;color:#f2f2f4;font-size:24px;font-weight:bold;">Confirmá tu cuenta</td></tr>
+    <tr><td align="center" style="padding:0 28px 24px;color:#c4c4cc;font-size:15px;line-height:1.6;">Falta un paso. Tocá el botón y ya podés entrar, diseñar tu launcher y hacer tu pedido.</td></tr>
+    <tr><td align="center" style="padding:0 28px 28px;">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#ffcd64" style="border-radius:12px;">
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 40px;color:#1b1204;font-size:17px;font-weight:bold;text-decoration:none;">Confirmar mi cuenta</a>
+      </td></tr></table>
+    </td></tr>
+    <tr><td align="center" style="padding:0 28px 28px;color:#8b8b95;font-size:12px;line-height:1.6;">Si no creaste una cuenta en Launcher 74, ignorá este correo.<br>Si el botón no funciona, copiá este enlace en tu navegador:<br><a href="{{ .ConfirmationURL }}" style="color:#ffcd64;word-break:break-all;">{{ .ConfirmationURL }}</a></td></tr>
+  </table>
+</td></tr></table>
+</body>
+</html>
