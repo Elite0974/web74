@@ -54,3 +54,34 @@ footer a { margin:0 10px; }
   .ventana-demo { animation:none; transition:none; }
 }
 .demo-pantalla iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; background:#15151b; }
+
+/* Cinta de estilos de ejemplo: se desliza a medida que se baja por la página. */
+@font-face { font-family:'Pixelify'; src:url('fonts/PixelifySans.ttf') format('truetype'); font-weight:400 700; font-display:swap; }
+.estilos { text-align:center; margin-top:48px; }
+.cinta { overflow-x:auto; width:100vw; margin-left:calc(50% - 50vw); }
+.cinta ul { display:flex; gap:16px; width:max-content; margin:0; padding:16px 20px; list-style:none; }
+.estilo { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:272px; aspect-ratio:16/10; border:1px solid #34343d; border-radius:14px; background:#15151b; color:#f2f2f4; }
+.estilo b { font-size:1.35rem; color:var(--acento); }
+.estilo > span:not(.m) { padding:8px 34px; border-radius:var(--radio,8px); background:var(--acento); color:var(--sobre,#15151b); font-weight:800; }
+.estilo .m { display:flex; gap:8px; }
+.estilo i { font-style:normal; font-size:.75rem; padding:5px 10px; border:2px solid var(--acento); border-radius:var(--radio,8px); }
+.e-pixel { --acento:#7ddc5a; --radio:0; font-family:'Pixelify',monospace; background:#14240f; }
+.e-neon { --acento:#ff4fd8; --radio:999px; background:radial-gradient(ellipse at 50% 100%,#3b1466,#0e0a1f 70%); }
+.e-neon b, .e-neon i { text-shadow:0 0 8px #ff4fd8; }
+.estilo.e-madera { --acento:#ffd58a; --radio:4px; background:url(img/tex-madera.png) 0 0/64px; image-rendering:pixelated; text-shadow:1px 1px 0 #000; font-family:Georgia,serif; }
+.estilo.e-claro { --acento:#2456d6; --sobre:#fff; background:#eef1f7; color:#1b1f2a; }
+.estilo.e-piedra { --acento:#e8e8ec; --radio:0; background:url(img/tex-piedra.png) 0 0/64px; image-rendering:pixelated; text-shadow:1px 1px 0 #000; font-family:'Pixelify',monospace; }
+.e-piedra > span:not(.m), .e-claro > span:not(.m) { text-shadow:none; }
+.e-fuego { --acento:#ff6a3d; --radio:10px 0; background:linear-gradient(160deg,#2a0b06,#5a1a0a); font-family:Impact,"Arial Black",sans-serif; }
+.estilo.e-tierra { --acento:#9fe0ff; background:url(img/tex-tierra.png) 0 0/64px; image-rendering:pixelated; text-shadow:1px 1px 0 #000; font-family:"Trebuchet MS",sans-serif; }
+.e-tierra > span:not(.m) { text-shadow:none; }
+
+/* Movimiento atado a la altura de la página. Sin soporte, todo queda quieto y visible. */
+@supports (animation-timeline: view()) {
+  /* clip y no hidden: hidden crearía otro contenedor de desplazamiento y la línea de tiempo no avanzaría. */
+  .cinta { overflow:clip; }
+  .cinta ul { animation:deslizar linear both; animation-timeline:view(); }
+  .instancias figure { animation:revelar linear both; animation-timeline:view(); animation-range:entry 0% cover 35%; }
+}
+@keyframes deslizar { from { transform:translateX(0); } to { transform:translateX(min(0px, 100vw - 100%)); } }
+@keyframes revelar { from { clip-path:inset(0 100% 0 0 round 14px); } to { clip-path:inset(0 0 0 0 round 14px); } }
