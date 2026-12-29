@@ -1010,6 +1010,9 @@ $('guardar').onclick = async () => {
             p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: ['redondeados', 'rectos', 'pildora'].includes(botones) ? botones : 'redondeados', p_menu: diseno.menu, p_comentario: diseno.comentario,
             p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma }
         })
+        // Mostrarlo en la portada es voluntario y lo aprueba el dueño.
+        try { await rpc(s, 'publicar_diseno', { p_publico: $('publicar').checked }) }
+        catch(err){ if($('publicar').checked) return avisar('Diseño enviado, pero la galería de la portada todavía no está activa.', true) }
         if(fallidos.length) avisar('Diseño enviado, pero los sonidos no se pudieron subir. Contanos por un ticket en Discord.', true)
         else avisar('¡Diseño enviado! Si lo cambiás, volvé a enviarlo y se reemplaza.')
     } catch(err){

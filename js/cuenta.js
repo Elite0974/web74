@@ -221,6 +221,17 @@ async function cargarDueno(){
         li.append(colores, nota)
         // Sin identificador, la base todavía tiene el panel viejo.
         li.append(d.user_id ? ver : Object.assign(document.createElement('span'), { textContent: 'Para abrirlo, ejecutá disenador.sql en Supabase.' }))
+        if(d.publico){
+            const b = document.createElement('button')
+            b.type = 'button'
+            b.textContent = d.aprobado ? 'Quitar de la portada' : 'Mostrar en la portada'
+            b.onclick = () => accion(b, async () => {
+                await api('/rest/v1/rpc/aprobar_diseno', { metodo: 'POST', cuerpo: { p_user: d.user_id, p_ok: !d.aprobado } })
+                await cargarDueno()
+                avisar(d.aprobado ? 'Quitado de la portada.' : 'Ya se ve en la portada.')
+            })
+            li.append(' ', b)
+        }
         return li
     }), 'Todavía no llegó ningún diseño.')
 }
