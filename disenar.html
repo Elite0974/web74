@@ -142,6 +142,7 @@
     </section>
 
     <label class="tilde"><input type="checkbox" id="publicar"> Quiero que mi diseño pueda salir en la portada. Se muestran solo el nombre, los colores y el estilo, y lo revisamos antes.</label>
+    <label>Tu usuario de Discord, para contactarte (opcional) <input id="usuarioDiscord" maxlength="40" autocomplete="off" placeholder="por ejemplo: alex_mc"></label>
     <button type="button" class="btn" id="guardar">Enviar mi diseño</button>
     <p class="nota">Tu diseño y tus archivos quedan guardados en este navegador. Subí solo archivos tuyos o que puedas usar (<a href="terminos.html">términos</a> y <a href="privacidad.html">privacidad</a>).</p>
     <p class="nota" id="sinSesion" hidden>Para enviarlo, <a href="cuenta.html">iniciá sesión</a> y volvé.</p>
@@ -155,6 +156,12 @@
   </section>
   </div>
 </main>
+<dialog id="enviado" class="ventana" aria-labelledby="tituloEnviado">
+  <h2 id="tituloEnviado">¡Diseño enviado!</h2>
+  <p>Unite a nuestro Discord y creá un ticket para que hablemos de tu launcher.</p>
+  <a class="boton principal" id="irEnviado" href="https://discord.gg/6gEHDvkcK3" target="_blank" rel="noopener noreferrer">Unirme al Discord</a>
+  <button type="button" id="cerrarEnviado">Cerrar</button>
+</dialog>
 <script src="js/config.js"></script>
 <script src="js/visita.js"></script>
 <script src="js/disenar.js"></script>

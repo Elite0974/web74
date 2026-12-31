@@ -203,7 +203,7 @@ async function cargarDueno(){
     $('visitasSemana').textContent = datos.semana
     $('visitasTotal').textContent = datos.total
     lista('listaDisenos', datos.disenos.map(d => {
-        const li = item(`${d.nombre} — ${d.cliente}`, `${d.correo} · botones ${d.botones} · menú ${d.menu}`)
+        const li = item(`${d.nombre} — ${d.cliente}`, `${d.correo} · Discord: ${d.datos?.discord || 'no lo dejó'} · botones ${d.botones} · menú ${d.menu}`)
         const colores = document.createElement('div')
         colores.className = 'muestra'
         for(const c of [d.color, d.fondo, d.texto]){
@@ -232,8 +232,27 @@ async function cargarDueno(){
             })
             li.append(' ', b)
         }
+        if(d.user_id) li.append(' ', botonBorrarDiseno(d))
         return li
     }), 'Todavía no llegó ningún diseño.')
+}
+
+function botonBorrarDiseno(d){
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = 'Borrar diseño'
+    b.onclick = () => {
+        if(!confirm(`¿Borrar para siempre el diseño «${d.nombre}» de ${d.cliente}, con sus archivos? No se puede deshacer.`)) return
+        accion(b, async () => {
+            try { await api('/rest/v1/rpc/borrar_diseno', { metodo: 'POST', cuerpo: { p_user: d.user_id } }) }
+            catch(e){ throw new Error(/function|schema cache/i.test(e.message) ? 'Para borrar, ejecutá panel.sql en Supabase.' : e.message) }
+            const prefixes = ['fondo', 'boton', 'logo', 'video', 'sonido', 'sonidojugar'].map(n => `${d.user_id}/${n}`)
+            await api('/storage/v1/object/disenos', { metodo: 'DELETE', cuerpo: { prefixes } })
+            await cargarDueno()
+            avisar('Diseño borrado.')
+        })
+    }
+    return b
 }
 
 async function mostrar(){

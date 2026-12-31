@@ -1008,8 +1008,10 @@ $('guardar').onclick = async () => {
             Object.fromEntries(Object.entries(els).map(([id, g]) => [id, Object.fromEntries(Object.entries(g).filter(([c, v]) => porDefecto[c] !== v))]))]))
         await rpc(s, 'guardar_diseno', {
             p_nombre: diseno.nombre, p_color: diseno.color, p_fondo: diseno.fondo, p_texto: diseno.texto, p_botones: ['redondeados', 'rectos', 'pildora'].includes(botones) ? botones : 'redondeados', p_menu: diseno.menu, p_comentario: diseno.comentario,
-            p_datos: { pantallas, formas, activas, nombres, contenido, archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma }
+            p_datos: { pantallas, formas, activas, nombres, contenido, discord: $('usuarioDiscord').value.trim().slice(0, 40), archivos: subidos, letra, textura, tipoFondo, sonido, musica, ocultarAlJugar, botones, color2, angulo, animacion, brillo, logoForma }
         })
+        localStorage.setItem('discord74', $('usuarioDiscord').value.trim())
+        $('enviado').showModal()
         // Mostrarlo en la portada es voluntario y lo aprueba el dueño.
         try { await rpc(s, 'publicar_diseno', { p_publico: $('publicar').checked }) }
         catch(err){ if($('publicar').checked) return avisar('Diseño enviado, pero la galería de la portada todavía no está activa.', true) }
@@ -1019,6 +1021,9 @@ $('guardar').onclick = async () => {
         avisar(`No se pudo enviar: ${err.message}`, true)
     } finally { $('guardar').disabled = false }
 }
+
+$('usuarioDiscord').value = localStorage.getItem('discord74') || ''
+$('cerrarEnviado').onclick = $('irEnviado').onclick = () => $('enviado').close()
 
 $('empezar').onclick = () => {
     if(!confirm('¿Borrar lo que armaste y empezar de cero?')) return
@@ -1044,7 +1049,7 @@ async function verCliente(id){
     pintar()
     const resumen = $('datosCliente')
     resumen.hidden = false
-    resumen.replaceChildren(crear('h3', '', `${d.nombre} — ${d.cliente}`), crear('p', '', d.correo),
+    resumen.replaceChildren(crear('h3', '', `${d.nombre} — ${d.cliente}`), crear('p', '', d.correo), crear('p', '', `Discord: ${d.datos?.discord || 'no lo dejó'}`),
         crear('p', 'nota', `Sonido: ${diseno.sonido ? 'sí' : 'no'} · Música: ${diseno.musica ? 'sí' : 'no'} · Ocultar al jugar: ${diseno.ocultarAlJugar ? 'sí' : 'no'}`),
         crear('p', '', diseno.comentario))
     for(const [tipo, hay] of Object.entries(diseno.archivos)){
