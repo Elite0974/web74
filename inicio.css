@@ -61,51 +61,19 @@ footer a { margin:0 10px; }
 .cinta { overflow-x:auto; width:100vw; margin-left:calc(50% - 50vw); scrollbar-width:thin; scrollbar-color:#34343d transparent; }
 .cinta ul { display:flex; gap:16px; width:max-content; margin:0; padding:16px 20px; list-style:none; }
 .estilo { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:272px; aspect-ratio:16/10; border:1px solid #34343d; border-radius:14px; background:#15151b; color:#f2f2f4; }
-.estilo b { font-size:1.35rem; color:var(--acento); }
-.estilo > span:not([class]) { padding:8px 34px; border-radius:var(--radio,8px); background:var(--acento); color:var(--sobre,#15151b); font-weight:800; }
+.estilo.gente b { font-size:1.35rem; color:var(--acento); }
+.estilo.gente > span:not([class]) { padding:8px 34px; border-radius:var(--radio,8px); background:var(--acento); color:var(--sobre,#15151b); font-weight:800; }
 .estilo .m { display:flex; gap:8px; }
-.estilo i { font-style:normal; font-size:.75rem; padding:5px 10px; border:2px solid var(--acento); border-radius:var(--radio,8px); }
-.e-pixel { --acento:#7ddc5a; --radio:0; font-family:'Pixelify',monospace; background:#14240f; }
-.e-neon { --acento:#ff4fd8; --radio:999px; background:radial-gradient(ellipse at 50% 100%,#3b1466,#0e0a1f 70%); }
-.e-neon b, .e-neon i { text-shadow:0 0 8px #ff4fd8; }
-.estilo.e-madera { --acento:#ffd58a; --radio:4px; background:url(img/tex-madera.png) 0 0/64px; image-rendering:pixelated; text-shadow:1px 1px 0 #000; font-family:Georgia,serif; }
-.estilo.e-claro { --acento:#2456d6; --sobre:#fff; background:#eef1f7; color:#1b1f2a; }
-.estilo.e-piedra { --acento:#e8e8ec; --radio:0; background:url(img/tex-piedra.png) 0 0/64px; image-rendering:pixelated; text-shadow:1px 1px 0 #000; font-family:'Pixelify',monospace; }
-.e-piedra > span:not(.m), .e-claro > span:not(.m) { text-shadow:none; }
-.e-fuego { --acento:#ff6a3d; --radio:10px 0; background:linear-gradient(160deg,#2a0b06,#5a1a0a); font-family:Impact,"Arial Black",sans-serif; }
-.estilo.e-tierra { --acento:#9fe0ff; background:url(img/tex-tierra.png) 0 0/64px; image-rendering:pixelated; text-shadow:1px 1px 0 #000; font-family:"Trebuchet MS",sans-serif; }
-.e-tierra > span:not(.m) { text-shadow:none; }
-
+.estilo .m i { font-style:normal; font-size:.75rem; padding:5px 10px; border:2px solid var(--acento); border-radius:var(--radio,8px); }
 /* Movimiento atado a la altura de la página. Sin soporte, todo queda quieto y visible. */
 @supports (animation-timeline: view()) {
   .instancias figure { animation:revelar linear both; animation-timeline:view(); animation-range:entry 0% cover 35%; }
 }
 @keyframes revelar { from { clip-path:inset(0 100% 0 0 round 14px); } to { clip-path:inset(0 0 0 0 round 14px); } }
 
-/* Estilo «estudio»: escena, cartel en el centro, dos personajes y barra de jugar. */
-.estilo.foto, .estilo.escena { position:relative; overflow:hidden; }
-.estilo.foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.estilo.foto { position:relative; overflow:hidden; }
+.estilo.foto > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .pie { position:absolute; left:8px; bottom:6px; padding:2px 8px; border-radius:6px; background:#000c; font-size:.7rem; color:#f2f2f4; }
-.estilo.escena { gap:0; justify-content:flex-start; }
-.s-nether { --c1:#ff7a3d; --c2:#7a1f12; --c3:#1a0605; --piel:#c98c6a; --ropa:#8c2b1c; }
-.s-hielo { --c1:#6fd8ff; --c2:#2c5f7d; --c3:#07131c; --piel:#e2b694; --ropa:#2a6fb0; }
-.s-selva { --c1:#8ee65a; --c2:#2f5a2a; --c3:#08140a; --piel:#b97f56; --ropa:#4f7a2c; }
-.s-end { --c1:#d9a8ff; --c2:#4a2a6e; --c3:#0b0714; --piel:#d9a684; --ropa:#6b3fa0; }
-.estilo.escena { background:linear-gradient(#0000 62%,var(--c3) 88%), radial-gradient(ellipse at 50% 8%,var(--c1),var(--c2) 30%,var(--c3) 75%); }
-.cartel-estudio { display:flex; flex-direction:column; align-items:center; justify-content:center; margin-top:34px; width:108px; height:82px; border:3px solid #d8d8dc; background:#222228; box-shadow:0 8px 16px #000a; }
-.estilo .cartel-estudio b { font-size:2rem; line-height:1; color:var(--c1); font-family:'Mulish',sans-serif; font-weight:900; }
-.cartel-estudio small { font-size:.55rem; letter-spacing:.25em; color:#e8e8ec; }
-.muneco { position:absolute; bottom:34px; width:40px; }
-.muneco.izq { left:26px; rotate:4deg; } .muneco.der { right:26px; rotate:-4deg; }
-.muneco i { display:block; margin:0 auto; padding:0; border:0; border-radius:0; }
-.muneco i:nth-child(1) { width:28px; height:26px; background:linear-gradient(var(--c3) 0 30%,var(--piel) 30%); }
-.muneco i:nth-child(2) { width:40px; height:34px; background:linear-gradient(90deg,var(--piel) 0 8px,var(--ropa) 8px 32px,var(--piel) 32px); }
-.muneco i:nth-child(3) { width:24px; height:28px; background:linear-gradient(90deg,#2a2a34 0 11px,#0006 11px 13px,#2a2a34 13px); }
-.barra-jugar { position:absolute; bottom:9px; left:0; right:0; display:flex; justify-content:center; align-items:center; gap:10px; }
-.estilo .barra-jugar b { padding:0; background:none; font-size:.95rem; color:#fff; letter-spacing:.04em; }
-.barra-jugar em { padding-left:10px; border-left:1px solid #fff6; font-style:normal; font-size:.65rem; color:#fff; }
-.usuario { position:absolute; top:9px; right:10px; display:flex; align-items:center; gap:6px; font-size:.65rem; color:#fff; }
-.estilo .usuario i { width:18px; height:18px; padding:0; border:2px solid #fff9; border-radius:50%; background:var(--ropa); }
 /* Diseños propios y de la gente: los colores llegan por código. */
 .estilo.gente { position:relative; --acento:var(--g-color); --sobre:var(--g-fondo); background:var(--g-fondo); color:var(--g-texto); }
 .gente.g-rectos { --radio:0; } .gente.g-pildora { --radio:999px; }
