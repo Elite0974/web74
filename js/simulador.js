@@ -19,7 +19,7 @@
     /* diseno: «estudio» (cartel al centro y barra abajo, como PST), «bloque» (como Elite) o «lateral». */
     const TEMAS = [
         { id: 'pst', nombre: 'PST Studios', pie: 'Hecho para PST Studios', diseno: 'foto', fondo: 'img/pst.jpg', acento: '#f4d21f', instancias: ['Papita Peru Game', 'Evento de prueba', 'Survival PST'], real: true },
-        { id: 'elite', nombre: 'Elite Launcher', pie: 'Elite Launcher', diseno: 'bloque', marca: ['Elite', 'launcher'], fondo: 'img/sim-elite.jpg', acento: '#ffffff', bloque: 'piedra', instancias: ['Evento 1', 'Evento 2', 'Test'], directo: 'Elite0974', real: true },
+        { id: 'elite', nombre: 'Elite Launcher', pie: 'Elite Launcher', diseno: 'bloque', marca: ['Elite', 'launcher'], fondo: 'img/sim-elite.jpg', acento: '#ffffff', bloque: 'piedra', instancias: ['Evento 1', 'Evento 2', 'Test'], mini: 'img/elite.jpg', directo: 'Elite0974', real: true },
         { id: 'nether', nombre: 'NTH Studios', diseno: 'estudio', marca: ['NTH', 'STUDIOS'], fondo: 'img/ej-nether.jpg', acento: '#ff8a3d', usuario: 'Alex', instancias: ['Infierno SMP', 'Carrera de lava', 'Pruebas'] },
         { id: 'aldea', nombre: 'La Aldea', diseno: 'lateral', marca: ['La Aldea', 'survival en comunidad'], fondo: 'img/ej-aldea.jpg', acento: '#ffcb6b', usuario: 'Juli', instancias: ['Temporada 3', 'Mundo creativo', 'Granjas'] },
         { id: 'hielo', nombre: 'IceCraft', diseno: 'estudio', marca: ['ICE', 'CRAFT'], fondo: 'img/ej-hielo.jpg', acento: '#7fdcff', usuario: 'Nico', instancias: ['Liga Polar', 'Spleef', 'Pruebas'] },
@@ -103,7 +103,8 @@
         const abrir = boton('estilo-abrir', '', () => abrirSimulacion(t))
         abrir.setAttribute('aria-label', `Probar la simulación de ${t.nombre}`)
         abrir.append(el('span', 'estilo-probar', 'Probar'))
-        li.append(pantalla(t, null), el('span', 'pie', t.pie || `Ejemplo: ${t.nombre}`), abrir)
+        // Los launchers reales muestran en la tarjeta su captura original; la simulación aparece al tocarlos.
+        li.append(t.mini ? Object.assign(el('img', 'lz-mini'), { src: t.mini, alt: '', loading: 'lazy' }) : pantalla(t, null), el('span', 'pie', t.pie || `Ejemplo: ${t.nombre}`), abrir)
         return li
     })
     cinta.replaceChildren(...tarjetas)

@@ -107,3 +107,4 @@
 @media (max-width:600px){
   .sim-panel { position:fixed; font-size:.85rem; }
 }
+.lz-mini { display:block; width:100%; height:100%; object-fit:cover; }
