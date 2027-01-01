@@ -198,7 +198,9 @@ async function cargarDueno(){
     catch(e){ /* extras.sql todavía no se ejecutó */ }
     $('panelDueno').hidden = !datos
     $('ticket').hidden = !!datos
-    if(!datos) return
+    if(!datos) return cargarMiChat()
+    $('chatCliente').hidden = true
+    await cargarChats()
     $('visitasHoy').textContent = datos.hoy
     $('visitasSemana').textContent = datos.semana
     $('visitasTotal').textContent = datos.total
@@ -232,9 +234,67 @@ async function cargarDueno(){
             })
             li.append(' ', b)
         }
-        if(d.user_id) li.append(' ', botonBorrarDiseno(d))
+        if(d.user_id) li.append(' ', botonChat(d.user_id, d.cliente), ' ', botonBorrarDiseno(d))
         return li
     }), 'Todavía no llegó ningún diseño.')
+}
+
+const rpcChat = async (nombre, cuerpo) => {
+    const res = await api(`/rest/v1/rpc/${nombre}`, { metodo: 'POST', cuerpo })
+    if(nombre === 'enviar_mensaje' && cuerpo.p_cliente) await cargarChats()
+    return res
+}
+
+/** El cliente solo ve su chat si la base dice que lo tiene habilitado (envió un diseño). */
+async function cargarMiChat(){
+    let habilitado = false
+    try { habilitado = await rpcChat('mi_chat', {}) === true }
+    catch(e){ /* chat.sql todavía no se ejecutó */ }
+    if(!habilitado){ $('chatCliente').hidden = true; return }
+    if($('chatCliente').hidden) Chat.montar($('chatCliente'), { rpc: rpcChat, titulo: 'Chat sobre tu launcher' })
+}
+
+function cerrarChats(){
+    Chat.detener()
+    for(const id of ['chatCliente', 'chatDueno']){ $(id).replaceChildren(); $(id).hidden = true }
+}
+
+function botonChat(cliente, nombre){
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = 'Abrir chat'
+    b.onclick = () => {
+        Chat.montar($('chatDueno'), { rpc: rpcChat, cliente, titulo: `Chat con ${nombre}` })
+        $('chatDueno').scrollIntoView({ block: 'nearest' })
+    }
+    return b
+}
+
+function botonBorrarChat(c){
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = 'Borrar chat'
+    b.onclick = () => {
+        if(!confirm(`¿Borrar para siempre todos los mensajes con ${c.nombre}? No se puede deshacer.`)) return
+        accion(b, async () => {
+            await api('/rest/v1/rpc/borrar_chat', { metodo: 'POST', cuerpo: { p_cliente: c.cliente } })
+            cerrarChats()
+            await cargarChats()
+            avisar('Chat borrado.')
+        })
+    }
+    return b
+}
+
+async function cargarChats(){
+    let chats = []
+    try { chats = await api('/rest/v1/rpc/conversaciones', { metodo: 'POST', cuerpo: {} }) || [] }
+    catch(e){ /* chat.sql todavía no se ejecutó */ }
+    lista('listaChats', chats.map(c => {
+        const li = item(`${c.nombre}${c.de_dueno ? '' : ' — sin responder'}`, c.texto)
+        li.append(botonChat(c.cliente, c.nombre), ' ', botonBorrarChat(c))
+        return li
+    }), 'Todavía no hay mensajes.')
 }
 
 function botonBorrarDiseno(d){
@@ -256,6 +316,7 @@ function botonBorrarDiseno(d){
 }
 
 async function mostrar(){
+    if(!sesion) cerrarChats()
     $('acceso').hidden = !!sesion
     $('panel').hidden = !sesion
     if(!sesion) return
