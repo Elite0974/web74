@@ -108,5 +108,4 @@
   .sim-panel { position:fixed; font-size:.85rem; }
 }
 .lz-mini { display:block; width:100%; height:100%; object-fit:cover; }
-.estilo.demo.bajada-directa > .pie { opacity:1; }
-.estilo a.estilo-abrir { display:block; box-sizing:border-box; }
+.estilo.demo.solo-foto > .pie { opacity:1; }

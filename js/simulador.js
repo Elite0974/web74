@@ -20,7 +20,7 @@
     const TEMAS = [
         { id: 'pst', nombre: 'PST Studios', pie: 'Hecho para PST Studios', diseno: 'foto', fondo: 'img/pst.jpg', acento: '#f4d21f', instancias: ['Papita Peru Game', 'Evento de prueba', 'Survival PST'], real: true },
         { id: 'elite', nombre: 'Elite Launcher', pie: 'Elite Launcher', diseno: 'bloque', marca: ['Elite', 'launcher'], fondo: 'img/sim-elite.jpg', acento: '#ffffff', bloque: 'piedra', instancias: ['Evento 1', 'Evento 2', 'Test'], mini: 'img/elite.jpg', directo: 'Elite0974', real: true },
-        { id: 'mango', nombre: 'Mango Launcher', pie: 'Para el Team Mango', mini: 'img/mango.jpg', descarga: 'https://github.com/Elite0974/mango-launcher/releases/latest/download/Mango-Launcher-setup-1.0.0.exe' },
+        { id: 'mango', nombre: 'Mango Launcher', pie: 'Para el Team Mango', mini: 'img/mango.jpg', soloFoto: true },
         { id: 'nether', nombre: 'NTH Studios', diseno: 'estudio', marca: ['NTH', 'STUDIOS'], fondo: 'img/ej-nether.jpg', acento: '#ff8a3d', usuario: 'Alex', instancias: ['Infierno SMP', 'Carrera de lava', 'Pruebas'] },
         { id: 'aldea', nombre: 'La Aldea', diseno: 'lateral', marca: ['La Aldea', 'survival en comunidad'], fondo: 'img/ej-aldea.jpg', acento: '#ffcb6b', usuario: 'Juli', instancias: ['Temporada 3', 'Mundo creativo', 'Granjas'] },
         { id: 'hielo', nombre: 'IceCraft', diseno: 'estudio', marca: ['ICE', 'CRAFT'], fondo: 'img/ej-hielo.jpg', acento: '#7fdcff', usuario: 'Nico', instancias: ['Liga Polar', 'Spleef', 'Pruebas'] },
@@ -101,14 +101,10 @@
 
     const tarjetas = TEMAS.map(t => {
         const li = el('li', 'estilo demo')
-        // Mango no tiene simulación: la tarjeta descarga el launcher.
-        if(t.descarga){
-            const bajar = el('a', 'estilo-abrir')
-            bajar.href = t.descarga
-            bajar.setAttribute('aria-label', `Descargar ${t.nombre} para Windows`)
-            bajar.append(el('span', 'estilo-probar', 'Descargar'))
-            li.classList.add('bajada-directa')
-            li.append(Object.assign(el('img', 'lz-mini'), { src: t.mini, alt: '', loading: 'lazy' }), el('span', 'pie', t.pie), bajar)
+        // Mango no tiene simulación ni descarga: la tarjeta es solo la captura.
+        if(t.soloFoto){
+            li.classList.add('solo-foto')
+            li.append(Object.assign(el('img', 'lz-mini'), { src: t.mini, alt: 'Mango Launcher', loading: 'lazy' }), el('span', 'pie', t.pie))
             return li
         }
         const abrir = boton('estilo-abrir', '', () => abrirSimulacion(t))
